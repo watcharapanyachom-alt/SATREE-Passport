@@ -288,6 +288,7 @@ function doLogout(silent) {
   if (camStop) camStop();
   S.token = null; S.role = null; S.info = null; store.set('satree_token', null);
   $('#btnLogout').classList.add('hide');
+  $('#scName').textContent = PUB.schoolName || 'Digital Event Passport';
   showLogin();
 }
 api('getPublicInfo').then(i => {
@@ -304,9 +305,11 @@ api('getPublicInfo').then(i => {
 })();
 function route() {
   $('#btnLogout').classList.remove('hide');
+  const who = S.info && S.info.displayName ? ' · ' + S.info.displayName : '';
+  $('#scName').textContent = S.role === 'admin' ? 'แอดมิน' + who : S.role === 'staff' ? 'เจ้าหน้าที่บูท' + who : (PUB.schoolName || 'Digital Event Passport');
   if (S.role === 'student') studentView();
   else if (S.role === 'admin') adminView();
-  else staffView(app, true);
+  else staffHome();
 }
 
 function showLogin() {
@@ -537,7 +540,6 @@ async function staffView(root, standalone) {
   let boothId = store.get('satree_booth');
   if (!booths.some(b => b.boothId === boothId)) boothId = booths[0].boothId;
   root.innerHTML = `
-    ${standalone ? `<h1>สวัสดี ${esc((S.info && S.info.displayName) || '')}</h1>` : ''}
     <div class="card">
       ${booths.length > 1 ? `<label for="sbBooth">บูทที่กำลังสแกน</label><select id="sbBooth">${booths.map(b => `<option value="${esc(b.boothId)}" ${b.boothId === boothId ? 'selected' : ''}>${esc(b.boothId)} · ${esc(b.name)}</option>`).join('')}</select>`
         : `<div class="small mut">บูทของคุณ</div><h2 style="margin:0">${esc(booths[0].name)}</h2>`}
@@ -642,6 +644,43 @@ async function staffView(root, standalone) {
     } catch (err) { out.innerHTML = '<div class="msg bad">' + esc(err.message) + '</div>'; }
   });
   $('#sbManual', root).addEventListener('submit', e => { e.preventDefault(); const v = $('#sbId', root).value.trim(); if (v) check(v); });
+}
+
+/* ============ หน้าเจ้าหน้าที่: สแกน + ข้อมูลบูท ============ */
+let sfTab = 'scan';
+function staffHome() {
+  if (camStop) camStop();
+  app.innerHTML = '<div class="tabs"><button type="button" class="tab ' + (sfTab === 'scan' ? 'on' : '') + '" data-sf="scan">สแกน</button><button type="button" class="tab ' + (sfTab === 'info' ? 'on' : '') + '" data-sf="info">ข้อมูลบูท</button></div><div id="sfpane"></div>';
+  $$('[data-sf]').forEach(b => b.addEventListener('click', () => { sfTab = b.dataset.sf; staffHome(); }));
+  const p = $('#sfpane');
+  if (sfTab === 'scan') staffView(p, true); else boothInfo(p);
+}
+async function boothInfo(p) {
+  p.innerHTML = LOADING;
+  let booths, d;
+  try {
+    booths = await api('staffBooths', S.token);
+    if (!booths.length) { p.innerHTML = '<div class="card"><h2>ยังไม่ได้ผูกกับบูท</h2><p>กรุณาแจ้งแอดมิน</p></div>'; return; }
+    let id = store.get('satree_booth');
+    if (!booths.some(b => b.boothId === id)) id = booths[0].boothId;
+    d = await api('staffBoothInfo', S.token, id);
+  } catch (e) { p.innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; return; }
+  const b = d.booth;
+  const gl = b.grades.length ? b.grades.map(g => 'ม.' + g).join(', ') : 'ทุกระดับชั้น';
+  const row = r => `<li><span><b>${esc(r.name || r.studentId)}</b><br><span class="small mut">${esc(cls(r))} · รหัส ${esc(r.studentId)}</span></span><span class="small mut">${esc(tm(r.at))}</span></li>`;
+  p.innerHTML = `
+    <div class="card"><div class="small mut">บูท ${esc(b.boothId)}</div><h2 style="margin:0 0 6px">${esc(b.name)}</h2>
+      ${b.location ? `<p><span class="mut">ตำแหน่ง:</span> ${esc(b.location)}</p>` : ''}${b.description ? `<p class="mut">${esc(b.description)}</p>` : ''}
+      <div class="row">${b.requirePhoto ? '<span class="pill p-warn">ต้องมีรูป</span>' : '<span class="pill p-blue">ไม่ต้องมีรูป</span>'}${b.mandatory ? '<span class="pill p-bad">บูทบังคับ</span>' : ''}<span class="pill p-blue">เปิดให้ ${esc(gl)}</span></div></div>
+    <div class="kpis">
+      <div class="kpi"><b>${d.total.toLocaleString('th-TH')}</b><span>ผ่านบูทนี้แล้ว (คน)</span></div>
+      ${b.requirePhoto ? `<div class="kpi"><b>${d.waitingCount.toLocaleString('th-TH')}</b><span>อัปโหลดรูปแล้ว รอสแกน</span></div>` : ''}
+    </div>
+    <div class="card"><h3>ผ่านแล้วแยกตามชั้น</h3><div class="scroll"><table><tr>${d.byGrade.map(g => `<th class="n">ม.${g.grade}</th>`).join('')}</tr><tr>${d.byGrade.map(g => `<td class="n">${g.count}</td>`).join('')}</tr></table></div></div>
+    ${b.requirePhoto ? `<div class="card"><h3>รอสแกน (อัปโหลดรูปแล้ว)</h3><ul class="list">${d.waiting.map(row).join('') || '<li class="mut">ไม่มี</li>'}</ul></div>` : ''}
+    <div class="card"><div class="row"><h3 class="sp">ผ่านล่าสุด</h3><button type="button" class="btn2" id="biRef">รีเฟรช</button></div><ul class="list">${d.recent.map(row).join('') || '<li class="mut">ยังไม่มี</li>'}</ul>
+      ${d.total > 30 ? '<p class="small mut">แสดง 30 คนล่าสุด</p>' : ''}</div>`;
+  $('#biRef').addEventListener('click', () => boothInfo(p));
 }
 
 /* ============ แอดมิน ============ */
