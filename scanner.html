@@ -12,7 +12,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxBHsGalu1J2i8FTBINu9Vl
 </script>
 <script>
 /* ใช้ธีมเดียวกับระบบหลัก (จำไว้ในเครื่องเมื่อเปิดหน้า index.html) */
-(function(){try{var t=JSON.parse(localStorage.getItem('satree_themecss')||'null');if(!t)return;var r=document.documentElement;Object.keys(t.vars||{}).forEach(function(k){r.style.setProperty(k,t.vars[k]);});r.setAttribute('data-theme',t.mode==='dark'?'dark':'light');if(t.anim)r.classList.add('anim');}catch(e){}})();
+(function(){try{var t=JSON.parse(localStorage.getItem('satree_themecss')||'null');if(!t)return;var r=document.documentElement;Object.keys(t.vars||{}).forEach(function(k){r.style.setProperty(k,t.vars[k]);});r.setAttribute('data-theme',t.mode==='dark'?'dark':'light');if(t.anim)r.classList.add('anim');if(t.fx&&t.fx!=='off')r.classList.add('fx-'+t.fx);}catch(e){}})();
 </script>
 <style>
 /* SATREE NEXT GEN · Liquid Glass
