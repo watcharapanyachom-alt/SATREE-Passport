@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;600&family=Charm:wght@700&display=swap" rel="stylesheet">
   <script>
   /* ใช้ธีมที่จำไว้ในเครื่องทันที กันหน้าจอกระพริบก่อนโหลดค่าจากระบบ */
+  try { if (!localStorage.getItem('satree_token')) document.documentElement.classList.add('guest'); } catch (e) {}
   (function () {
     try {
       var t = JSON.parse(localStorage.getItem('satree_themecss') || 'null');
@@ -396,6 +397,21 @@ button,.btn{overflow:hidden}
 .zed{border-radius:var(--r);padding:14px;margin-bottom:12px;border-left:6px solid var(--zc)}
 .zed .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
 .zed textarea{min-height:110px}
+
+.top .ev{white-space:nowrap;font-size:clamp(14px,4.2vw,17px)}
+.top .sc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .brand{min-width:0;flex:1}.top .brand>div{min-width:0}
+.top .ghost{white-space:nowrap;flex:none}
+@media(max-width:420px){.top .ghost{padding:0 10px;font-size:13px}.top .badge{font-size:11px;padding:4px 7px}}
+/* ยังไม่เข้าสู่ระบบ: ซ่อนแถบหัวเว็บ */
+.guest .top{display:none}
+.guest main{padding-top:max(14px,env(safe-area-inset-top))}
+.guest .lp-chips{top:max(10px,env(safe-area-inset-top))}
+/* รูปในกรอบ Digital Event Passport */
+.hero .lg-img{margin-top:16px;max-width:640px;box-shadow:0 0 0 4px rgba(255,255,255,.22),0 18px 40px -18px rgba(0,0,0,.55)}
+.hero.img-only{padding:12px}
+.hero.img-only .lg-img{margin:0 auto}
+.hero.img-only .arch{display:none}
 
 /* รูปที่แนบในหน้าแรก */
 .lp-img{position:relative;overflow:hidden;border-radius:calc(var(--r) * .8);background:rgba(var(--gl),.35);min-height:140px;cursor:zoom-in}
@@ -834,7 +850,7 @@ function loadPublic() {
     const lpWas = JSON.stringify([PUB.landingOn, PUB.landing, PUB.posters]);
     PUB = i;
     pubReady = true;
-    store.set('satree_pub', JSON.stringify({ landingOn: i.landingOn, landing: i.landing, posters: i.posters, loginTitle: i.loginTitle, loginSubtitle: i.loginSubtitle, consentText: i.consentText, studentLoginOpen: i.studentLoginOpen, studentClosedMsg: i.studentClosedMsg }));
+    store.set('satree_pub', JSON.stringify({ landingOn: i.landingOn, landing: i.landing, posters: i.posters, loginTitle: i.loginTitle, loginSubtitle: i.loginSubtitle, loginImg: i.loginImg, loginText: i.loginText, loginShowImg: i.loginShowImg, consentText: i.consentText, studentLoginOpen: i.studentLoginOpen, studentClosedMsg: i.studentClosedMsg }));
     if (startPending) { startPending = false; showStart(); }
     else if (!S.token && $('.lp', app) && lpWas !== JSON.stringify([i.landingOn, i.landing, i.posters])) showStart();
     THEME = Object.assign({}, THEME_DEF, i.theme || {});
@@ -854,8 +870,9 @@ function boot() {
     .catch(() => { store.set('satree_token', null); showStart(); });
 }
 setTimeout(boot, 0); // รอให้โค้ดทั้งหมดโหลดก่อน
+function setGuest(on) { document.documentElement.classList.toggle('guest', on); }
 function route() {
-  lpStop();
+  lpStop(); setGuest(false);
   $('#btnLogout').classList.remove('hide');
   const who = S.info && S.info.displayName ? ' · ' + S.info.displayName : '';
   $('#scName').textContent = S.role === 'admin' ? 'แอดมิน' + who : S.role === 'staff' ? 'เจ้าหน้าที่บูท' + who : (PUB.schoolName || 'Digital Event Passport');
@@ -865,7 +882,7 @@ function route() {
 }
 
 function showLogin() {
-  lpStop();
+  lpStop(); setGuest(true);
   app.innerHTML = `
   ${PUB.landingOn && PUB.landing ? '<button type="button" class="btn2 lp-back" id="lgBack">← ข้อมูลงานและโซนกิจกรรม</button>' : ''}
   <section class="hero"><div class="arch"></div><div class="orb"></div>
@@ -1056,10 +1073,12 @@ function renderLanding(root, d, opt) {
 let pubReady = false, startPending = false;
 try { const c = JSON.parse(store.get('satree_pub') || 'null'); if (c && c.landing) { PUB = Object.assign(PUB, c); pubReady = true; } } catch (e) {}
 function showStart() {
+  setGuest(true);
   if (!pubReady) { startPending = true; app.innerHTML = LOADING; return; }
   if (PUB.landingOn && PUB.landing) showLanding(); else showLogin();
 }
 function showLanding() {
+  setGuest(true);
   renderLanding(app, PUB.landing, { posters: PUB.posters || [] });
 }
 
@@ -1067,6 +1086,19 @@ function updateLoginPublic() {
   if (!$('#fSt')) return;
   if (PUB.loginTitle) $('#lgTitle').textContent = PUB.loginTitle;
   if (PUB.loginSubtitle != null && PUB.loginTitle) $('#lgSub').textContent = PUB.loginSubtitle;
+  // รูปในกรอบ Digital Event Passport
+  const hero = $('.hero', app), si = showImgOf(PUB.loginImg, PUB.loginShowImg), st = showTextOf(PUB.loginText, si);
+  $('#lgTitle').classList.toggle('hide', !st); $('#lgSub').classList.toggle('hide', !st);
+  hero.classList.toggle('img-only', !st);
+  let box = $('#lgImg', hero);
+  if (!si) { if (box) box.remove(); }
+  else if (!box || box.dataset.img !== PUB.loginImg) {
+    if (box) box.remove();
+    hero.insertAdjacentHTML('beforeend', lpImg(PUB.loginImg, 'lg-img').replace('class="lp-img', 'id="lgImg" class="lp-img'));
+    box = $('#lgImg', hero);
+    lpLoadImg(PUB.loginImg).then(u => { if (!u) { box.remove(); return; } box.innerHTML = `<img src="${u}" alt="">`; box.classList.add('ok');
+      box.addEventListener('click', () => modal(`<img src="${u}" alt="" style="width:100%;border-radius:12px"><button type="button" class="btn2 wide" data-close style="margin-top:10px">ปิด</button>`)); }).catch(() => box.remove());
+  }
   $('#consent').textContent = PUB.consentText || '';
   const closed = PUB.studentLoginOpen === false;
   $('#stClosed').textContent = PUB.studentClosedMsg || 'ระบบยังไม่เปิดให้นักเรียนเข้าสู่ระบบ';
@@ -1755,6 +1787,8 @@ async function adSettings(p) {
         ['certClosedMsg', 'ข้อความเมื่อปิดเกียรติบัตร'],
         ['showMapTab', 'แสดงแท็บ "แผนที่" ให้นักเรียน', 'sw']], st)}</div>
     <div class="card"><h2>หน้าเข้าสู่ระบบ</h2>
+      <label>รูปในกรอบ "Digital Event Passport"</label><div id="lgCtl">${imgCtl(st.loginImg, st.loginText !== 'false', st.loginShowImg !== 'false')}</div>
+      <p class="small mut" style="margin:6px 0 0">ติ๊กได้ทั้ง 2 ช่อง = แสดงทั้งข้อความและรูป</p>
       ${fields([['loginTitle', 'หัวข้อใหญ่'], ['loginSubtitle', 'ข้อความใต้หัวข้อ', 'area'],
         ['consentText', 'ข้อความแจ้งการเก็บข้อมูล (PDPA)', 'area']], st)}</div>
     <div class="card"><h2>ประกาศ</h2><p class="small mut">แสดงเป็นแถบด้านบนทุกหน้า (ทั้งนักเรียนและเจ้าหน้าที่) เว้นว่าง = ไม่แสดง</p>
@@ -1765,8 +1799,50 @@ async function adSettings(p) {
   </form>
   <div class="card" style="margin-top:14px"><h2>แผนที่งาน</h2><p class="small mut">อัปโหลดภาพผังงาน นักเรียนจะเห็นในแท็บ "แผนที่" พร้อมตำแหน่งบูทที่ตั้งไว้ในหน้าบูท</p>
     ${assetRow('mapFileId', 'ภาพแผนที่', 'JPG หรือ PNG', c.assets.mapFileId)}</div>`;
-  $('#gf').addEventListener('submit', e => { e.preventDefault(); busyBtn(e.submitter, async () => { await api('adminSaveSettings', S.token, collect($('#gf'))); CFG = null; await loadPublic(); toast('บันทึกแล้ว'); }); });
+  bindImgCtl(p, 'บันทึกการตั้งค่า');
+  $('#gf').addEventListener('submit', e => { e.preventDefault(); busyBtn(e.submitter, async () => {
+    const v = collect($('#gf')), li = imgCtlVal($('#lgCtl .imgctl', p));
+    v.loginImg = li.img; v.loginText = String(li.showText); v.loginShowImg = String(li.showImg);
+    await api('adminSaveSettings', S.token, v); CFG = null; await loadPublic(); toast('บันทึกแล้ว');
+  }); });
   bindAssets(p, () => adSettings(p));
+}
+
+/* ----- ตัวแนบรูป + ติ๊กเลือกแสดงข้อความ/รูป (ใช้ในหน้าแรกและหน้าเข้าสู่ระบบ) ----- */
+const imgCtl = (id, showText, showImg) => `<div class="imgctl"><input type="hidden" data-iid value="${esc(id || '')}">
+  <div class="ithumb">${id ? '<span class="sk"></span>' : '<span class="small mut">ยังไม่มีรูป</span>'}</div>
+  <div class="ibtns"><label class="btn btn2">${id ? 'เปลี่ยนรูป' : '📎 แนบรูป'}<input type="file" accept="image/*" class="hide" data-iu></label>
+    <button type="button" class="btnR ${id ? '' : 'hide'}" data-ix>เอารูปออก</button></div>
+  <div class="ichk"><label class="chk"><input type="checkbox" data-st ${showText !== false ? 'checked' : ''}>แสดงข้อความ</label>
+    <label class="chk"><input type="checkbox" data-si ${id && showImg !== false ? 'checked' : ''}>แสดงรูปที่แนบ</label></div></div>`;
+const adminImgSrc = id => api('adminLandingImage', S.token, id);
+function imgThumb(box, id) {
+  if (!id) { box.innerHTML = '<span class="small mut">ยังไม่มีรูป</span>'; return; }
+  box.innerHTML = '<span class="sk"></span>';
+  lpLoadImg(id, adminImgSrc).then(u => { box.innerHTML = u ? `<img src="${u}" alt="">` : '<span class="small mut">เปิดรูปไม่ได้</span>'; }).catch(() => {});
+}
+async function imgUpload(f) { const data = await compress(f, 1600, 'image/jpeg', 0.85); const id = await api('adminUploadLandingImage', S.token, data); LP_IMG[id] = data; return id; }
+const imgCtlVal = ct => ({ img: $('[data-iid]', ct).value, showText: $('[data-st]', ct).checked, showImg: $('[data-si]', ct).checked });
+function bindImgCtl(p, saveLabel) {
+  $$('.imgctl', p).forEach(ct => imgThumb($('.ithumb', ct), $('[data-iid]', ct).value));
+  p.addEventListener('change', e => {
+    const iu = e.target.closest('[data-iu]'); if (!iu) return;
+    const ct = iu.closest('.imgctl'), f = iu.files[0]; iu.value = ''; if (!f) return;
+    busyBtn(null, async () => {
+      $('.ithumb', ct).innerHTML = '<span class="sk"></span>';
+      const id = await imgUpload(f);
+      $('[data-iid]', ct).value = id; imgThumb($('.ithumb', ct), id);
+      $('[data-si]', ct).checked = true; $('[data-ix]', ct).classList.remove('hide');
+      iu.parentElement.firstChild.textContent = 'เปลี่ยนรูป';
+      toast('แนบรูปแล้ว อย่าลืมกด "' + saveLabel + '"');
+    }).catch(() => imgThumb($('.ithumb', ct), $('[data-iid]', ct).value));
+  });
+  p.addEventListener('click', e => {
+    const ix = e.target.closest('[data-ix]'); if (!ix) return;
+    const ct = ix.closest('.imgctl');
+    $('[data-iid]', ct).value = ''; $('[data-si]', ct).checked = false; $('[data-st]', ct).checked = true;
+    ix.classList.add('hide'); imgThumb($('.ithumb', ct), '');
+  });
 }
 
 /* ----- หน้าแรก (ข้อมูลงาน) ----- */
@@ -1780,13 +1856,6 @@ async function adLanding(p) {
     ['cta', 'ข้อความปุ่มเข้าสู่ระบบ'], ['intro', 'ข้อความแนะนำใต้ส่วนหัว', 'area'], ['endTitle', 'หัวข้อท้ายหน้า'], ['endText', 'ข้อความท้ายหน้า', 'area']];
   const inp = f => `<label for="lp_${f[0]}">${f[1]}</label>` + (f[2] === 'area' ? `<textarea id="lp_${f[0]}" data-l="${f[0]}" style="min-height:70px">${esc(d[f[0]])}</textarea>`
     : `<input id="lp_${f[0]}" data-l="${f[0]}" ${f[2] === 'dt' ? 'type="datetime-local"' : ''} value="${esc(d[f[0]])}">`);
-  // ปุ่มแนบรูป + ติ๊กเลือกว่าแสดงข้อความ/รูป
-  const imgCtl = (id, showText, showImg) => `<div class="imgctl"><input type="hidden" data-iid value="${esc(id || '')}">
-    <div class="ithumb">${id ? '<span class="sk"></span>' : '<span class="small mut">ยังไม่มีรูป</span>'}</div>
-    <div class="ibtns"><label class="btn btn2">${id ? 'เปลี่ยนรูป' : '📎 แนบรูป'}<input type="file" accept="image/*" class="hide" data-iu></label>
-      <button type="button" class="btnR ${id ? '' : 'hide'}" data-ix>เอารูปออก</button></div>
-    <div class="ichk"><label class="chk"><input type="checkbox" data-st ${showText !== false ? 'checked' : ''}>แสดงข้อความ</label>
-      <label class="chk"><input type="checkbox" data-si ${id && showImg !== false ? 'checked' : ''}>แสดงรูปที่แนบ</label></div></div>`;
   const galItem = g => `<div class="gitem" data-gid="${esc(g.id)}"><div class="ithumb"><span class="sk"></span></div><input data-gcap value="${esc(g.cap || '')}" placeholder="คำบรรยาย (ไม่ใส่ก็ได้)"><button type="button" class="btnR" data-gdel>ลบ</button></div>`;
   const gal = Object.assign({ show: true, title: 'ภาพบรรยากาศ', items: [] }, d.gallery || {});
   const zed = (z, i) => {
@@ -1822,27 +1891,10 @@ async function adLanding(p) {
       <div class="galed" id="galEd">${gal.items.filter(g => g.id).map(galItem).join('')}</div></div>
     ${c.assets.poster1FileId || c.assets.poster2FileId ? `<div class="card" style="margin-top:14px"><h2>โปสเตอร์ (แบบเดิม)</h2><p class="small mut">แนะนำให้ย้ายไปใช้แกลเลอรีด้านบนแทน</p>
       ${assetRow('poster1FileId', 'โปสเตอร์ 1', 'JPG/PNG', c.assets.poster1FileId)}${assetRow('poster2FileId', 'โปสเตอร์ 2', 'JPG/PNG', c.assets.poster2FileId)}</div>` : ''}`;
-  const adminSrc = id => api('adminLandingImage', S.token, id);
-  const thumb = (box, id) => { if (!id) { box.innerHTML = '<span class="small mut">ยังไม่มีรูป</span>'; return; }
-    box.innerHTML = '<span class="sk"></span>';
-    lpLoadImg(id, adminSrc).then(u => { box.innerHTML = u ? `<img src="${u}" alt="">` : '<span class="small mut">เปิดรูปไม่ได้</span>'; }).catch(() => {}); };
-  const upload = async f => { const data = await compress(f, 1600, 'image/jpeg', 0.85); const id = await api('adminUploadLandingImage', S.token, data); LP_IMG[id] = data; return id; };
-  $$('.imgctl', p).forEach(ct => thumb($('.ithumb', ct), $('[data-iid]', ct).value));
+  const adminSrc = adminImgSrc, thumb = imgThumb, upload = imgUpload;
+  bindImgCtl(p, 'บันทึกหน้าแรก');
   $$('.gitem', p).forEach(g => thumb($('.ithumb', g), g.dataset.gid));
-  p.addEventListener('change', e => {
-    const iu = e.target.closest('[data-iu]'); if (!iu) return;
-    const ct = iu.closest('.imgctl'), f = iu.files[0]; iu.value = ''; if (!f) return;
-    busyBtn(null, async () => {
-      $('.ithumb', ct).innerHTML = '<span class="sk"></span>';
-      const id = await upload(f);
-      $('[data-iid]', ct).value = id; thumb($('.ithumb', ct), id);
-      $('[data-si]', ct).checked = true; $('[data-ix]', ct).classList.remove('hide');
-      iu.parentElement.firstChild.textContent = 'เปลี่ยนรูป';
-      toast('แนบรูปแล้ว อย่าลืมกด "บันทึกหน้าแรก"');
-    }).catch(() => thumb($('.ithumb', ct), $('[data-iid]', ct).value));
-  });
   p.addEventListener('click', e => {
-    const ix = e.target.closest('[data-ix]'); if (ix) { const ct = ix.closest('.imgctl'); $('[data-iid]', ct).value = ''; $('[data-si]', ct).checked = false; $('[data-st]', ct).checked = true; ix.classList.add('hide'); thumb($('.ithumb', ct), ''); }
     const gd = e.target.closest('[data-gdel]'); if (gd) gd.closest('.gitem').remove();
   });
   $('#galAdd', p).addEventListener('change', e => {
@@ -1863,7 +1915,7 @@ async function adLanding(p) {
   const read = () => {
     const o = {};
     $$('[data-l]', p).forEach(i => { o[i.dataset.l] = i.value.trim(); });
-    const ic = ct => ({ img: $('[data-iid]', ct).value, showText: $('[data-st]', ct).checked, showImg: $('[data-si]', ct).checked });
+    const ic = imgCtlVal;
     const h = ic($('#heroCtl .imgctl', p));
     o.heroImg = h.img; o.heroText = h.showText; o.heroShowImg = h.showImg;
     o.gallery = { show: $('#galShow', p).checked, title: $('#galTitle', p).value.trim(), items: $$('.gitem', p).map(g => ({ id: g.dataset.gid, cap: $('[data-gcap]', g).value.trim() })) };
