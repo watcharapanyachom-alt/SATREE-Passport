@@ -77,7 +77,7 @@ a{color:var(--info)}
 .bgfx .grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* ---------- สูตรกระจก ---------- */
-.glass,.card,.top,.bnav,.tabs,.kpi,.stamp,.result,.scanbox,.toast,.annc{
+.glass,.card,.top,.bnav,.tabs,.kpi,.stamp,.result,.scanbox,.toast,.annc,.zone,.lp-end,.lp-chips{
   background:linear-gradient(150deg,rgba(var(--gl),calc(var(--ga) + .16)) 0%,rgba(var(--gl),var(--ga)) 55%,rgba(var(--gl),calc(var(--ga) + .06)) 100%);
   -webkit-backdrop-filter:var(--bf);backdrop-filter:var(--bf);
   border:1px solid var(--gb);
@@ -288,10 +288,10 @@ button,.btn{overflow:hidden}
 .btn2 .ripple,.tab .ripple,.ghost .ripple,.preset .ripple,.bnav .ripple,.seg .ripple{background:radial-gradient(circle,rgba(var(--pri-rgb),.28),rgba(var(--pri-rgb),0) 70%)}
 @keyframes fxRip{to{transform:scale(1);opacity:0}}
 /* แสงตามนิ้ว/เมาส์บนกระจก */
-.fx-full :is(.card,.kpi,.stamp,.result,.scanbox,.passport,.hero)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .35s;
+.fx-full :is(.card,.kpi,.stamp,.result,.scanbox,.passport,.hero,.zone,.lp-end,.lp-hero)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .35s;
   background:radial-gradient(360px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.4),rgba(255,255,255,0) 55%)}
 :root[data-theme=dark].fx-full :is(.card,.kpi,.stamp,.result,.scanbox)::after{background:radial-gradient(360px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.12),transparent 55%)}
-.fx-full :is(.card,.kpi,.stamp,.result,.scanbox,.passport,.hero).lit::after{opacity:1}
+.fx-full :is(.card,.kpi,.stamp,.result,.scanbox,.passport,.hero,.zone,.lp-end,.lp-hero).lit::after{opacity:1}
 /* การ์ด Passport เอียงตามนิ้ว */
 .fx-full :is(.passport,.hero){transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.9,.3,1)}
 .fx-full :is(.passport,.hero).tilting{transition:transform .08s linear}
@@ -320,6 +320,104 @@ button,.btn{overflow:hidden}
 :root:is(.fx-lite,.fx-full) .okmark{animation:fxBub .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes fxDraw{from{stroke-dashoffset:151}}
 .fxcanvas{position:fixed;inset:0;z-index:95;pointer-events:none;width:100%;height:100%}
+
+/* ============ หน้าแรก (ข้อมูลงาน ก่อนเข้าสู่ระบบ) ============ */
+.lp{display:flex;flex-direction:column;gap:16px}
+.lp-hero{position:relative;isolation:isolate;overflow:hidden;text-align:center;color:#fff;padding:30px 18px 26px;border-radius:calc(var(--r) + 10px);
+  background:radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.28),transparent 60%),linear-gradient(160deg,rgba(var(--pri-rgb),.95),rgba(var(--pri-rgb),.72) 60%,rgba(124,58,237,.75));
+  border:1px solid rgba(255,255,255,.4);-webkit-backdrop-filter:var(--bf);backdrop-filter:var(--bf);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -20px 40px -24px rgba(0,0,0,.4),0 30px 60px -26px rgba(var(--pri-rgb),.8)}
+.lp-hero .orb{position:absolute;z-index:-1;border-radius:50%;pointer-events:none;width:260px;height:260px;right:-80px;top:-90px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,.05) 60%,transparent 70%)}
+.lp-hero .orb.o2{left:-90px;right:auto;top:auto;bottom:-120px;width:300px;height:300px;background:radial-gradient(circle,rgba(var(--acc-rgb),.5),transparent 65%)}
+.lp-hero .ring{position:absolute;z-index:-1;left:50%;top:58%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;border:1px solid rgba(255,255,255,.18);box-shadow:0 0 0 60px rgba(255,255,255,.03),0 0 0 120px rgba(255,255,255,.025)}
+.lp-school{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);text-align:left;margin-bottom:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.lp-school img{width:40px;height:40px;object-fit:contain;border-radius:50%;background:#fff;padding:3px}
+.lp-school b{display:block;font:600 15px/1.2 var(--fh),Prompt}.lp-school span{font-size:12px;opacity:.85}
+.lp-title{font:800 clamp(34px,9vw,64px)/1.08 var(--fh),Prompt,sans-serif;margin:4px 0 2px;letter-spacing:-.01em;color:#fff;filter:drop-shadow(0 4px 14px rgba(0,0,0,.25))}
+.lp-title .w{display:inline-block;margin:0 .1em;color:#fff}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .lp-title .w{background:linear-gradient(100deg,#fff 0%,#fff 38%,var(--acc) 50%,#fff 62%,#fff 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}}
+.lp-title2{font:800 italic clamp(26px,7vw,48px)/1.05 var(--fh),Prompt,sans-serif;color:var(--acc);text-shadow:0 2px 0 rgba(0,0,0,.15),0 0 26px rgba(var(--acc-rgb),.55);margin-bottom:12px}
+.lp-slogan{display:inline-block;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--pri);font:700 clamp(14px,3.6vw,18px) var(--fh),Prompt;box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
+.lp-tag{font:600 clamp(15px,4vw,19px)/1.5 var(--fh),Prompt;margin:12px auto 0;max-width:30em;opacity:.95}
+.lp-date{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:10px 20px;border-radius:18px;font:700 clamp(18px,5vw,24px) var(--fh),Prompt;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 26px -12px rgba(0,0,0,.45)}
+.lp-date svg{width:26px;height:26px;flex:none}
+.lp-count{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.lp-count:empty{display:none}
+.lp-count .u{min-width:64px;padding:8px 6px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.lp-count b{display:block;font:700 26px/1.1 var(--fh),Prompt;font-variant-numeric:tabular-nums}
+.lp-count span{font-size:12px;opacity:.85}
+.lp-count .now{padding:8px 16px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-weight:700}
+.lp-cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.lp-cta .btn2{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}
+.lp-spark{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.lp-spark i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 2px rgba(255,255,255,.8);opacity:.0}
+.lp-intro{text-align:center;color:var(--mut);max-width:36em;margin:0 auto;font-size:15px}
+.lp-chips{position:sticky;top:76px;z-index:12;display:flex;gap:6px;overflow-x:auto;padding:6px;border-radius:999px;scrollbar-width:none}
+.lp-chips::-webkit-scrollbar{display:none}
+.lp-chips button{flex:none;min-height:36px;padding:0 14px;font-size:13px;border:0;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 55%),var(--zc);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px -6px var(--zc)}
+.lp-zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.zone{position:relative;isolation:isolate;overflow:hidden;border-radius:calc(var(--r) + 4px);padding:20px 18px 18px;scroll-margin-top:130px;
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.2),box-shadow .35s}
+.zone::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--zc),rgba(var(--acc-rgb),.9))}
+.zone .zn-num{position:absolute;right:10px;top:-14px;z-index:-1;font:800 120px/1 var(--fh),Prompt;color:transparent;-webkit-text-stroke:2px var(--zc);opacity:.16;pointer-events:none}
+.zone .zn-glow{position:absolute;z-index:-1;width:240px;height:240px;right:-90px;bottom:-110px;border-radius:50%;background:radial-gradient(circle,var(--zc),transparent 65%);opacity:.22;pointer-events:none}
+@media (hover:hover){.zone:hover{transform:translateY(-4px);box-shadow:inset 0 1px 0 var(--hi),0 26px 50px -22px var(--zc)}}
+.zn-hd{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
+.zn-ic{flex:none;width:54px;height:54px;border-radius:18px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),var(--zc);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 22px -10px var(--zc)}
+.zn-ic svg{width:28px;height:28px}
+.zn-tag{display:inline-block;padding:2px 12px;border-radius:999px;font:800 italic 13px var(--fh),Prompt;letter-spacing:.04em;color:var(--on-acc);
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),var(--acc);box-shadow:0 4px 10px -4px rgba(var(--acc-rgb),.9);transform:rotate(-2deg)}
+.zone h3{font:700 clamp(17px,4.4vw,21px)/1.25 var(--fh),Prompt;color:var(--zc);margin:6px 0 2px}
+:root[data-theme=dark] .zone h3{color:#fff}
+.zn-sub{font-weight:600;color:var(--mut);font-size:14px}
+.zn-groups{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.zn-gl{display:inline-block;font:700 13px var(--fh),Prompt;color:#fff;background:var(--zc);padding:3px 12px;border-radius:999px;margin-bottom:6px}
+.zn-g ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.zn-g li{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.45;padding:3px 0}
+.zn-g li svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--zc)}
+.zn-g li.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;padding:7px 10px;border-radius:12px;background:rgba(var(--gl),.35);border:1px solid var(--line)}
+.zn-g li.two b{font-weight:600}
+.zn-g li.two span{color:var(--mut)}
+.lp-posters .grid2{gap:12px}
+.lp-poster{border-radius:var(--r);overflow:hidden;min-height:180px;display:grid;place-items:center;cursor:zoom-in;padding:0;background:rgba(var(--gl),.4);border:1px solid var(--gb)}
+.lp-poster img{width:100%;display:block}
+.lp-end{text-align:center;padding:26px 18px;border-radius:calc(var(--r) + 6px)}
+.lp-end h2{font-size:clamp(20px,5vw,26px)}
+.lp-float{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:25;transform:translate(-50%,160%);transition:transform .45s cubic-bezier(.3,1.4,.5,1);width:min(92vw,420px)}
+.lp-float.show{transform:translate(-50%,0)}
+.lp-float button{width:100%}
+.lp-back{margin-bottom:12px}
+.lp-prev{position:fixed;inset:0;z-index:70;overflow:auto;background:var(--base)}
+.lp-prev .lp-bar{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;margin:8px;border-radius:999px}
+.lp-prev .inner{max-width:1000px;margin:0 auto;padding:6px max(4vw,14px) 120px}
+.zed{border-radius:var(--r);padding:14px;margin-bottom:12px;border-left:6px solid var(--zc)}
+.zed .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.zed textarea{min-height:110px}
+
+/* เอฟเฟกต์หน้าแรก */
+:root:is(.fx-lite,.fx-full) .lp-title .w,:root:is(.fx-lite,.fx-full) .lp-hero .rv{animation:fxRise .8s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--d,0) * 110ms + .1s)}
+:root:is(.fx-lite,.fx-full) .lp-title2{animation:lpZoom .9s cubic-bezier(.2,1.5,.4,1) .45s both}
+@keyframes lpZoom{from{opacity:0;transform:scale(.6) rotate(-4deg)}}
+.fx-full .lp-title .w{animation:fxRise .8s cubic-bezier(.2,.9,.3,1.2) both,lpShine 5s ease-in-out infinite;animation-delay:calc(var(--d,0) * 110ms + .1s),calc(var(--d,0) * 150ms + 1.6s)}
+@keyframes lpShine{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+.fx-full .lp-spark i{animation:lpTw 3.2s ease-in-out infinite;animation-delay:var(--t)}
+@keyframes lpTw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:.95;transform:scale(1)}}
+.fx-full .lp-hero .orb{animation:fxFloat 8s ease-in-out infinite alternate}
+.fx-full .lp-hero .ring{animation:lpSpin 40s linear infinite}
+@keyframes lpSpin{to{transform:rotate(360deg)}}
+.fx-full .lp-go.big{animation:lpGlow 2.6s ease-in-out 1.5s infinite}
+@keyframes lpGlow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 22px -8px rgba(var(--acc-rgb),.9),0 0 0 0 rgba(var(--acc-rgb),.55)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 22px -8px rgba(var(--acc-rgb),.9),0 0 0 12px rgba(var(--acc-rgb),0)}}
+.lp-count b.tk{animation:lpTick .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes lpTick{from{transform:translateY(-40%) scale(.8);opacity:.2}}
+:root:is(.fx-lite,.fx-full) .lp-rv:not(.seen){opacity:0;transform:translateY(34px) scale(.97)}
+:root:is(.fx-lite,.fx-full) .lp-rv{transition:opacity .7s ease,transform .8s cubic-bezier(.2,.9,.3,1.15),box-shadow .35s}
+:root:is(.fx-lite,.fx-full) .lp-rv:not(.seen) li{opacity:0;transform:translateX(-10px)}
+:root:is(.fx-lite,.fx-full) .lp-rv li{transition:opacity .45s ease,transform .5s cubic-bezier(.2,.9,.3,1.2);transition-delay:calc(var(--k,0) * 45ms + .2s)}
+:root:is(.fx-lite,.fx-full) .lp-rv.seen .zn-ic{animation:fxBub .6s cubic-bezier(.3,1.6,.5,1) .15s both}
+.fx-full .zone .zn-glow{animation:fxFloat 9s ease-in-out infinite alternate}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -551,7 +649,7 @@ document.addEventListener('pointermove', e => {
   if (fxRaf) return;
   fxRaf = requestAnimationFrame(() => {
     fxRaf = 0;
-    const ev = fxEv, el = ev.target.closest && ev.target.closest('.card,.kpi,.stamp,.result,.scanbox,.passport,.hero');
+    const ev = fxEv, el = ev.target.closest && ev.target.closest('.card,.kpi,.stamp,.result,.scanbox,.passport,.hero,.zone,.lp-end,.lp-hero');
     if (fxLit && fxLit !== el) fxLit.classList.remove('lit');
     if (fxTilt && fxTilt !== el) { fxTilt.classList.remove('tilting'); fxTilt.style.removeProperty('--rx'); fxTilt.style.removeProperty('--ry'); fxTilt = null; }
     fxLit = el;
@@ -693,7 +791,12 @@ function doLogout(silent) {
 }
 function loadPublic() {
   return api('getPublicInfo').then(i => {
+    const lpWas = JSON.stringify([PUB.landingOn, PUB.landing, PUB.posters]);
     PUB = i;
+    pubReady = true;
+    store.set('satree_pub', JSON.stringify({ landingOn: i.landingOn, landing: i.landing, posters: i.posters, loginTitle: i.loginTitle, loginSubtitle: i.loginSubtitle, consentText: i.consentText, studentLoginOpen: i.studentLoginOpen, studentClosedMsg: i.studentClosedMsg }));
+    if (startPending) { startPending = false; showStart(); }
+    else if (!S.token && $('.lp', app) && lpWas !== JSON.stringify([i.landingOn, i.landing, i.posters])) showStart();
     THEME = Object.assign({}, THEME_DEF, i.theme || {});
     if (!(S.role === 'admin' && adTab === 'theme')) applyTheme(THEME, true);
     syncAssets(i.assetVer).catch(() => {});
@@ -704,13 +807,15 @@ function loadPublic() {
   }).catch(() => {});
 }
 loadPublic();
-(function boot() {
+function boot() {
   const t = store.get('satree_token');
-  if (!t) return showLogin();
+  if (!t) return showStart();
   api('getSession', t).then(s => { S.token = t; S.role = s.role; S.info = s; route(); })
-    .catch(() => { store.set('satree_token', null); showLogin(); });
-})();
+    .catch(() => { store.set('satree_token', null); showStart(); });
+}
+setTimeout(boot, 0); // รอให้โค้ดทั้งหมดโหลดก่อน
 function route() {
+  lpStop();
   $('#btnLogout').classList.remove('hide');
   const who = S.info && S.info.displayName ? ' · ' + S.info.displayName : '';
   $('#scName').textContent = S.role === 'admin' ? 'แอดมิน' + who : S.role === 'staff' ? 'เจ้าหน้าที่บูท' + who : (PUB.schoolName || 'Digital Event Passport');
@@ -720,7 +825,9 @@ function route() {
 }
 
 function showLogin() {
+  lpStop();
   app.innerHTML = `
+  ${PUB.landingOn && PUB.landing ? '<button type="button" class="btn2 lp-back" id="lgBack">← ข้อมูลงานและโซนกิจกรรม</button>' : ''}
   <section class="hero"><div class="arch"></div><div class="orb"></div>
     <h1 id="lgTitle">Digital Event Passport</h1>
     <p id="lgSub">เข้าสู่ระบบเพื่อดู Passport สะสมบูท และรับเกียรติบัตรเมื่อทำกิจกรรมครบ</p>
@@ -751,6 +858,7 @@ function showLogin() {
     <button class="wide big" type="submit" style="margin-top:14px">เข้าสู่ระบบ</button>
   </form>`;
   updateLoginPublic();
+  const back = $('#lgBack'); if (back) back.addEventListener('click', () => { showLanding(); window.scrollTo(0, 0); });
   $$('[data-lt]').forEach(b => b.addEventListener('click', () => {
     $$('[data-lt]').forEach(x => x.classList.toggle('on', x === b));
     $('#fSt').classList.toggle('hide', b.dataset.lt !== 'st');
@@ -770,6 +878,118 @@ function showLogin() {
       S.token = r.token; S.role = r.role; S.info = r; store.set('satree_token', r.token); route();
     });
   });
+}
+
+/* ============ หน้าแรก: ข้อมูลงาน (แสดงก่อนเข้าสู่ระบบ) ============ */
+const LP_ICONS = {
+  qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3h-1"/></svg>',
+  vr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-4l-2-2.5h-2L9 17H5a2 2 0 0 1-2-2z"/><circle cx="8" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/></svg>',
+  program: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 10 5-10 5L2 8z"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/><path d="M22 8v6"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5c3-1 6-1 10 1 4-2 7-2 10-1v14c-3-1-6-1-10 1-4-2-7-2-10-1z"/><path d="M12 6v14"/></svg>',
+  compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>',
+  flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>',
+  robot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01M10 17h4"/><circle cx="12" cy="3" r="1"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>'
+};
+const LP_ICON_NAMES = [['qr', 'QR / ลงทะเบียน'], ['vr', 'VR / ห้องเรียนอนาคต'], ['program', 'หมวกบัณฑิต'], ['book', 'หนังสือ'], ['compass', 'เข็มทิศ / แนะแนว'], ['mic', 'ไมโครโฟน / เวที'], ['flask', 'วิทยาศาสตร์'], ['robot', 'หุ่นยนต์ / AI'], ['globe', 'ลูกโลก'], ['trophy', 'ถ้วยรางวัล'], ['star', 'ดาว']];
+const LP_COLORS = ['#2f6bff', '#7c3aed', '#0ea5e9', '#f59e0b', '#10b981', '#ec4899'];
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" opacity=".25" fill="currentColor" stroke="none"/><path d="m8 12.5 2.7 2.7L16.5 9"/></svg>';
+const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg>';
+let lpTimer = null, lpIO = null;
+function lpStop() { if (lpTimer) { clearInterval(lpTimer); lpTimer = null; } if (lpIO) { lpIO.disconnect(); lpIO = null; } const f = $('.lp-float'); if (f) f.remove(); }
+function zoneHTML(z, i) {
+  const col = hexOk(z.color) ? z.color : LP_COLORS[i % LP_COLORS.length];
+  const groups = (z.groups || []).filter(g => g && (g.items || []).length);
+  return `<article class="zone lp-rv" id="lpz${i}" style="--zc:${col}"><div class="zn-num">${esc(String(z.tag || '').replace(/\D/g, '') || i + 1)}</div><div class="zn-glow"></div>
+    <div class="zn-hd"><span class="zn-ic">${LP_ICONS[z.icon] || LP_ICONS.star}</span><div>${z.tag ? `<span class="zn-tag">${esc(z.tag)}</span>` : ''}<h3>${esc(z.title)}</h3>${z.sub ? `<div class="zn-sub">${esc(z.sub)}</div>` : ''}</div></div>
+    <div class="zn-groups">${groups.map(g => `<div class="zn-g">${g.label ? `<div class="zn-gl">${esc(String(g.label).replace(/\s*\|\s*/, ' · '))}</div>` : ''}<ul>${g.items.map((it, k) => {
+      const two = String(it).split(/\s*\|\s*/);
+      return two.length > 1 ? `<li class="two" style="--k:${k}"><b>${esc(two[0])}</b><span>${esc(two.slice(1).join(' | '))}</span></li>` : `<li style="--k:${k}">${CHECK}<span>${esc(it)}</span></li>`;
+    }).join('')}</ul></div>`).join('')}</div></article>`;
+}
+function renderLanding(root, d, opt) {
+  lpStop();
+  opt = opt || {};
+  d = Object.assign({}, d || {});
+  const zones = Array.isArray(d.zones) ? d.zones : [];
+  const posters = opt.posters || [];
+  const logo = opt.logo != null ? opt.logo : ASSETS.logo;
+  const words = String(d.title || '').split(/\s+/).filter(Boolean);
+  const cta = esc(d.cta || 'เข้าสู่ระบบ');
+  let rv = 0;
+  root.innerHTML = `<div class="lp">
+    <section class="lp-hero"><div class="lp-spark">${Array.from({ length: 18 }, () => `<i style="left:${(Math.random() * 96 + 2).toFixed(1)}%;top:${(Math.random() * 90 + 4).toFixed(1)}%;--t:${(Math.random() * 3).toFixed(2)}s;transform:scale(${(Math.random() * .6 + .4).toFixed(2)})"></i>`).join('')}</div>
+      <div class="orb"></div><div class="orb o2"></div><div class="ring"></div>
+      ${d.school || logo ? `<div class="lp-school rv" style="--d:${rv++}">${logo ? `<img src="${logo}" alt="">` : ''}<div><b>${esc(d.school)}</b>${d.schoolEn ? `<span>${esc(d.schoolEn)}</span>` : ''}</div></div>` : ''}
+      <h1 class="lp-title">${words.map((w, i) => `<span class="w" style="--d:${i + 1}">${esc(w)}</span>`).join(' ')}</h1>
+      ${d.title2 ? `<div class="lp-title2">${esc(d.title2)}</div>` : ''}
+      ${d.slogan ? `<div class="lp-slogan rv" style="--d:${words.length + 2}">${esc(d.slogan)}</div>` : ''}
+      ${d.tagline ? `<p class="lp-tag rv" style="--d:${words.length + 3}">“${esc(d.tagline)}”</p>` : ''}
+      ${d.dateText ? `<div class="lp-date rv" style="--d:${words.length + 4}">${CAL}<span>${esc(d.dateText)}</span></div>` : ''}
+      <div class="lp-count rv" style="--d:${words.length + 5}" id="lpCount"></div>
+      <div class="lp-cta rv" style="--d:${words.length + 6}"><button type="button" class="big btnY lp-go">${cta}</button>${zones.length ? '<button type="button" class="btn2 lp-see">ดูโซนกิจกรรม ↓</button>' : ''}</div>
+    </section>
+    ${d.intro ? `<p class="lp-intro lp-rv">${esc(d.intro)}</p>` : ''}
+    ${zones.length > 1 ? `<nav class="lp-chips" aria-label="โซนกิจกรรม">${zones.map((z, i) => `<button type="button" data-lz="${i}" style="--zc:${hexOk(z.color) ? z.color : LP_COLORS[i % LP_COLORS.length]}">${esc(z.tag || 'โซน ' + (i + 1))}</button>`).join('')}</nav>` : ''}
+    <div class="lp-zones" id="lpZones">${zones.map(zoneHTML).join('')}</div>
+    ${posters.some(Boolean) ? `<section class="lp-posters lp-rv"><h2>โปสเตอร์งาน</h2><div class="grid2">${posters.map((has, i) => has ? `<button type="button" class="lp-poster" data-pn="${i + 1}"><span class="mut small">กำลังโหลด…</span></button>` : '').join('')}</div></section>` : ''}
+    <section class="lp-end lp-rv"><h2>${esc(d.endTitle || 'พร้อมแล้วหรือยัง?')}</h2>${d.endText ? `<p class="mut">${esc(d.endText)}</p>` : ''}<button type="button" class="big lp-go" style="margin-top:6px">${cta}</button></section>
+  </div>`;
+  const float = document.createElement('div');
+  float.className = 'lp-float';
+  float.innerHTML = `<button type="button" class="btnY lp-go">${cta}</button>`;
+  (opt.floatHost || document.body).appendChild(float);
+  $$('.lp-go', root).concat([$('button', float)]).forEach(b => b.addEventListener('click', () => { lpStop(); (opt.onGo || showLogin)(); window.scrollTo(0, 0); }));
+  const see = $('.lp-see', root); if (see) see.addEventListener('click', () => $('#lpZones', root).scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  $$('[data-lz]', root).forEach(b => b.addEventListener('click', () => { const z = $('#lpz' + b.dataset.lz, root); z.classList.add('seen'); z.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  // นับถอยหลัง
+  const cd = $('#lpCount', root), when = d.eventDate ? new Date(d.eventDate) : null;
+  if (cd && when && !isNaN(when)) {
+    let last = {};
+    const tick = () => {
+      const ms = when - Date.now();
+      if (ms <= 0) { cd.innerHTML = ms > -86400000 ? '<div class="now">วันนี้คือวันงาน! พบกันที่โรงเรียน</div>' : ''; if (lpTimer && ms <= -86400000) { clearInterval(lpTimer); lpTimer = null; } return; }
+      const v = { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, s: Math.floor(ms / 1e3) % 60 };
+      if (!cd.firstChild || !$('[data-u]', cd)) cd.innerHTML = [['d', 'วัน'], ['h', 'ชั่วโมง'], ['m', 'นาที'], ['s', 'วินาที']].map(u => `<div class="u"><b data-u="${u[0]}"></b><span>${u[1]}</span></div>`).join('');
+      Object.keys(v).forEach(k => {
+        if (last[k] === v[k]) return;
+        const b = $(`[data-u="${k}"]`, cd); b.textContent = String(v[k]).padStart(k === 'd' ? 1 : 2, '0');
+        b.classList.remove('tk'); void b.offsetWidth; b.classList.add('tk');
+      });
+      last = v;
+    };
+    tick(); lpTimer = setInterval(tick, 1000);
+  }
+  // เผยทีละส่วนเมื่อเลื่อนถึง + ปุ่มลอยเมื่อเลื่อนพ้นส่วนหัว
+  const items = $$('.lp-rv', root);
+  if ('IntersectionObserver' in window) {
+    lpIO = new IntersectionObserver(es => es.forEach(e => {
+      if (e.target.classList.contains('lp-hero')) { float.classList.toggle('show', !e.isIntersecting); return; }
+      if (e.isIntersecting) { e.target.classList.add('seen'); lpIO.unobserve(e.target); }
+    }), { threshold: .12 });
+    items.forEach(el => lpIO.observe(el));
+    lpIO.observe($('.lp-hero', root));
+  } else items.forEach(el => el.classList.add('seen'));
+  // โปสเตอร์
+  $$('[data-pn]', root).forEach(b => {
+    (opt.posterSrc ? opt.posterSrc(b.dataset.pn) : api('getPublicPoster', Number(b.dataset.pn))).then(u => {
+      if (!u) { b.remove(); return; }
+      b.innerHTML = `<img src="${u}" alt="โปสเตอร์งาน" loading="lazy">`;
+      b.addEventListener('click', () => modal(`<img src="${u}" alt="โปสเตอร์งาน" style="width:100%;border-radius:12px"><button type="button" class="btn2 wide" data-close style="margin-top:10px">ปิด</button>`));
+    }).catch(() => b.remove());
+  });
+}
+let pubReady = false, startPending = false;
+try { const c = JSON.parse(store.get('satree_pub') || 'null'); if (c && c.landing) { PUB = Object.assign(PUB, c); pubReady = true; } } catch (e) {}
+function showStart() {
+  if (!pubReady) { startPending = true; app.innerHTML = LOADING; return; }
+  if (PUB.landingOn && PUB.landing) showLanding(); else showLogin();
+}
+function showLanding() {
+  renderLanding(app, PUB.landing, { posters: PUB.posters || [] });
 }
 
 function updateLoginPublic() {
@@ -1116,14 +1336,14 @@ async function boothInfo(p) {
 
 /* ============ แอดมิน ============ */
 let adTab = 'ov', CFG = null;
-const AD_TABS = [['ov', 'ภาพรวม'], ['scan', 'สแกน'], ['stu', 'นักเรียน'], ['booth', 'บูท'], ['rule', 'เกณฑ์'], ['user', 'บัญชี'], ['cert', 'เกียรติบัตร'], ['theme', 'ธีม / หน้าตา'], ['set', 'ตั้งค่าระบบ'], ['photo', 'ข้อมูลรูป']];
+const AD_TABS = [['ov', 'ภาพรวม'], ['scan', 'สแกน'], ['stu', 'นักเรียน'], ['booth', 'บูท'], ['rule', 'เกณฑ์'], ['user', 'บัญชี'], ['cert', 'เกียรติบัตร'], ['land', 'หน้าแรก'], ['theme', 'ธีม / หน้าตา'], ['set', 'ตั้งค่าระบบ'], ['photo', 'ข้อมูลรูป']];
 function adminView() {
   if (camStop) camStop();
   if (adTab !== 'theme' && CUR_THEME !== THEME) applyTheme(THEME);
   app.innerHTML = '<div class="tabs" id="atabs">' + AD_TABS.map(t => `<button type="button" class="tab ${adTab === t[0] ? 'on' : ''}" data-at="${t[0]}">${t[1]}</button>`).join('') + '</div><div id="apane"></div>';
   $$('[data-at]').forEach(b => b.addEventListener('click', () => { adTab = b.dataset.at; adminView(); }));
   const p = $('#apane');
-  ({ ov: adOverview, scan: r => staffView(r, false), stu: adStudents, booth: adBooths, rule: adRules, user: adUsers, cert: adCert, theme: adTheme, set: adSettings, photo: adPhotos })[adTab](p);
+  ({ ov: adOverview, scan: r => staffView(r, false), stu: adStudents, booth: adBooths, rule: adRules, user: adUsers, cert: adCert, land: adLanding, theme: adTheme, set: adSettings, photo: adPhotos })[adTab](p);
   const on = $('.tab.on', $('#atabs')); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 async function cfg(force) { if (!CFG || force) CFG = await api('adminGetConfig', S.token); return CFG; }
@@ -1399,7 +1619,7 @@ function assetRow(key, label, hint, has) {
     <label class="btn btn2" style="margin:0">อัปโหลด<input type="file" accept="image/png,image/jpeg" class="hide"></label>
     ${has ? '<button type="button" class="btnR" data-clr>ลบ</button>' : ''}</div>`;
 }
-const ASSET_SIZE = { logoFileId: [600, 'image/png'], signature1FileId: [600, 'image/png'], signature2FileId: [600, 'image/png'], certBgFileId: [2400, 'image/jpeg'], mapFileId: [2000, 'image/jpeg'], bgFileId: [1920, 'image/jpeg', 0.8] };
+const ASSET_SIZE = { poster1FileId: [1600, 'image/jpeg', 0.85], poster2FileId: [1600, 'image/jpeg', 0.85], logoFileId: [600, 'image/png'], signature1FileId: [600, 'image/png'], signature2FileId: [600, 'image/png'], certBgFileId: [2400, 'image/jpeg'], mapFileId: [2000, 'image/jpeg'], bgFileId: [1920, 'image/jpeg', 0.8] };
 function bindAssets(p, after) {
   $$('[data-asset]', p).forEach(row => {
     const key = row.dataset.asset;
@@ -1476,6 +1696,84 @@ async function adSettings(p) {
     ${assetRow('mapFileId', 'ภาพแผนที่', 'JPG หรือ PNG', c.assets.mapFileId)}</div>`;
   $('#gf').addEventListener('submit', e => { e.preventDefault(); busyBtn(e.submitter, async () => { await api('adminSaveSettings', S.token, collect($('#gf'))); CFG = null; await loadPublic(); toast('บันทึกแล้ว'); }); });
   bindAssets(p, () => adSettings(p));
+}
+
+/* ----- หน้าแรก (ข้อมูลงาน) ----- */
+async function adLanding(p) {
+  p.innerHTML = LOADING;
+  let c; try { c = await cfg(true); } catch (e) { return errBox(p, e); }
+  let d; try { d = JSON.parse(c.settings.landingJson); } catch (e) { d = {}; }
+  d = Object.assign({ zones: [] }, d);
+  const F = [['school', 'ชื่อโรงเรียน'], ['schoolEn', 'ชื่อโรงเรียน (อังกฤษ)'], ['title', 'ชื่องานบรรทัดใหญ่ (เช่น SATREE NEXT GEN)'], ['title2', 'บรรทัดรอง (เช่น OPEN HOUSE 2026)'],
+    ['slogan', 'สโลแกน (กรอบสีขาว)'], ['tagline', 'คำขวัญภาษาไทย'], ['dateText', 'ข้อความวันที่ (เช่น วันที่ 15 มกราคม 2570)'], ['eventDate', 'วัน-เวลาเริ่มงาน สำหรับนับถอยหลัง (เว้นว่าง = ไม่แสดง)', 'dt'],
+    ['cta', 'ข้อความปุ่มเข้าสู่ระบบ'], ['intro', 'ข้อความแนะนำใต้ส่วนหัว', 'area'], ['endTitle', 'หัวข้อท้ายหน้า'], ['endText', 'ข้อความท้ายหน้า', 'area']];
+  const inp = f => `<label for="lp_${f[0]}">${f[1]}</label>` + (f[2] === 'area' ? `<textarea id="lp_${f[0]}" data-l="${f[0]}" style="min-height:70px">${esc(d[f[0]])}</textarea>`
+    : `<input id="lp_${f[0]}" data-l="${f[0]}" ${f[2] === 'dt' ? 'type="datetime-local"' : ''} value="${esc(d[f[0]])}">`);
+  const zed = (z, i) => {
+    const g = (z.groups || []).concat([{}, {}]).slice(0, 2);
+    const col = hexOk(z.color) ? z.color : LP_COLORS[i % LP_COLORS.length];
+    return `<div class="zed glass" style="--zc:${col}"><div class="row"><b class="sp zt">${esc(z.tag || 'โซนใหม่')}</b>
+      <button type="button" class="btn2" data-mv="-1" aria-label="เลื่อนขึ้น">↑</button><button type="button" class="btn2" data-mv="1" aria-label="เลื่อนลง">↓</button><button type="button" class="btnR" data-zdel>ลบโซน</button></div>
+      <div class="grid3"><div><label>ป้ายโซน</label><input data-z="tag" value="${esc(z.tag)}" placeholder="ZONE 1"></div>
+        <div><label>ไอคอน</label><select data-z="icon">${LP_ICON_NAMES.map(n => `<option value="${n[0]}" ${z.icon === n[0] ? 'selected' : ''}>${n[1]}</option>`).join('')}</select></div>
+        <div><label>สีโซน</label><input type="color" data-z="color" value="${col}"></div></div>
+      <label>ชื่อโซน</label><input data-z="title" value="${esc(z.title)}">
+      <label>คำอธิบายสั้น</label><input data-z="sub" value="${esc(z.sub)}">
+      <div class="grid2" style="gap:0 12px">${g.map((gr, k) => `<div><label>หัวข้อรายการ ${k + 1}</label><input data-g="${k}" data-gl value="${esc(gr.label)}" placeholder="${k ? '(ไม่ใส่ก็ได้)' : 'กิจกรรม'}">
+        <label>รายการ (บรรทัดละ 1 ข้อ)</label><textarea data-g="${k}" data-gi placeholder="ใส่ | คั่นเพื่อทำเป็นตาราง 2 ช่อง เช่น ภาษาไทย | Thai Creative">${esc((gr.items || []).join('\n'))}</textarea></div>`).join('')}</div></div>`;
+  };
+  p.innerHTML = `<div class="card"><h2>หน้าแรก: ข้อมูลงาน</h2>
+      <p class="small mut">ทุกคนที่เปิดลิงก์จะเห็นหน้านี้ก่อน แล้วกดปุ่มเพื่อไปหน้าเข้าสู่ระบบ (คนที่ล็อกอินค้างไว้จะเข้าระบบเลย)</p>
+      <div id="lpOn">${fields([['landingOn', 'แสดงหน้าแรกก่อนหน้าเข้าสู่ระบบ', 'sw', 'ปิด = เปิดลิงก์แล้วไปหน้าเข้าสู่ระบบทันที']], c.settings)}</div></div>
+    <div class="grid2"><div class="card"><h2>ส่วนหัว</h2>${F.slice(0, 8).map(inp).join('')}</div>
+      <div class="card"><h2>ปุ่มและข้อความ</h2>${F.slice(8).map(inp).join('')}
+        <p class="small mut" style="margin-top:12px">โลโก้ใช้รูปที่อัปโหลดในแท็บ "เกียรติบัตร"</p></div></div>
+    <div class="row" style="margin:8px 0 10px"><h2 class="sp" style="margin:0">โซนกิจกรรม</h2><button type="button" id="zAdd">+ เพิ่มโซน</button></div>
+    <div id="zList">${d.zones.map(zed).join('')}</div>
+    <div class="savebar glass"><button type="button" id="lpSave">บันทึกหน้าแรก</button><button type="button" class="btnY" id="lpPrev">ดูตัวอย่าง</button><button type="button" class="ghost" id="lpOpen">เปิดหน้าแรกจริง</button></div>
+    <div class="card" style="margin-top:14px"><h2>โปสเตอร์งาน</h2><p class="small mut">แสดงท้ายหน้าแรก กดแล้วขยายดูได้ (ระบบย่อเหลือ 1600 px)</p>
+      ${assetRow('poster1FileId', 'โปสเตอร์ 1', 'JPG/PNG', c.assets.poster1FileId)}${assetRow('poster2FileId', 'โปสเตอร์ 2', 'JPG/PNG', c.assets.poster2FileId)}</div>`;
+  const list = $('#zList', p);
+  const read = () => {
+    const o = {};
+    $$('[data-l]', p).forEach(i => { o[i.dataset.l] = i.value.trim(); });
+    o.zones = $$('.zed', list).map(z => {
+      const v = k => $(`[data-z="${k}"]`, z).value.trim();
+      return { tag: v('tag'), title: v('title'), sub: v('sub'), icon: v('icon'), color: v('color'),
+        groups: [0, 1].map(k => ({ label: $(`[data-g="${k}"][data-gl]`, z).value.trim(), items: $(`[data-g="${k}"][data-gi]`, z).value.split('\n').map(x => x.trim()).filter(Boolean) })).filter(g => g.items.length) };
+    }).filter(z => z.title || z.groups.length);
+    return o;
+  };
+  list.addEventListener('click', e => {
+    const z = e.target.closest('.zed'); if (!z) return;
+    const mv = e.target.closest('[data-mv]');
+    if (mv) { const sib = mv.dataset.mv === '-1' ? z.previousElementSibling : z.nextElementSibling; if (sib) mv.dataset.mv === '-1' ? list.insertBefore(z, sib) : list.insertBefore(sib, z); z.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    const del = e.target.closest('[data-zdel]'); if (del && twoStep(del, 'กดอีกครั้งเพื่อลบ')) z.remove();
+  });
+  list.addEventListener('input', e => {
+    const z = e.target.closest('.zed'); if (!z) return;
+    if (e.target.dataset.z === 'tag') $('.zt', z).textContent = e.target.value || 'โซนใหม่';
+    if (e.target.dataset.z === 'color') z.style.setProperty('--zc', e.target.value);
+  });
+  $('#zAdd', p).addEventListener('click', () => {
+    const n = $$('.zed', list).length;
+    list.insertAdjacentHTML('beforeend', zed({ tag: 'ZONE ' + (n + 1), title: '', sub: '', icon: 'star', groups: [{ label: 'กิจกรรม', items: [] }] }, n));
+    $('[data-z="title"]', list.lastElementChild).focus();
+  });
+  const save = () => api('adminSaveSettings', S.token, { landingOn: String($('[data-k="landingOn"]', p).checked), landingJson: JSON.stringify(read()) });
+  $('#lpSave', p).addEventListener('click', e => busyBtn(e.target, async () => { await save(); CFG = null; await loadPublic(); toast('บันทึกหน้าแรกแล้ว'); }));
+  $('#lpPrev', p).addEventListener('click', () => {
+    const ov = document.createElement('div'); ov.className = 'lp-prev';
+    ov.innerHTML = '<div class="lp-bar glass"><b>ตัวอย่างหน้าแรก (ยังไม่บันทึก)</b><button type="button" class="btn2" data-x>ปิดตัวอย่าง</button></div><div class="inner"></div>';
+    document.body.appendChild(ov);
+    const close = () => { lpStop(); ov.remove(); };
+    $('[data-x]', ov).addEventListener('click', close);
+    renderLanding($('.inner', ov), read(), { posters: [c.assets.poster1FileId, c.assets.poster2FileId], posterSrc: n => api('adminAsset', S.token, 'poster' + n + 'FileId'),
+      logo: ASSETS.logo || '', floatHost: ov, onGo: () => { close(); toast('ปุ่มนี้จะพาไปหน้าเข้าสู่ระบบ'); } });
+    if (!ASSETS.logo && c.assets.logoFileId) api('adminAsset', S.token, 'logoFileId').then(u => { const s = $('.lp-school', ov); if (u && s && !$('img', s)) s.insertAdjacentHTML('afterbegin', `<img src="${u}" alt="">`); }).catch(() => {});
+  });
+  $('#lpOpen', p).addEventListener('click', () => { if (PUB.landing) { lpStop(); const host = document.createElement('div'); host.className = 'lp-prev'; host.innerHTML = '<div class="lp-bar glass"><b>หน้าแรกที่บันทึกแล้ว</b><button type="button" class="btn2" data-x>ปิด</button></div><div class="inner"></div>'; document.body.appendChild(host); $('[data-x]', host).addEventListener('click', () => { lpStop(); host.remove(); }); renderLanding($('.inner', host), PUB.landing, { posters: PUB.posters || [], floatHost: host, onGo: () => { lpStop(); host.remove(); } }); } });
+  bindAssets(p, () => adLanding(p));
 }
 
 /* ----- ธีม Liquid Glass ----- */
