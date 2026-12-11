@@ -429,6 +429,12 @@ button,.btn{overflow:hidden}
 .top .brand{min-width:0;flex:1}.top .brand>div{min-width:0}
 .top .ghost{white-space:nowrap;flex:none}
 @media(max-width:420px){.top .ghost{padding:0 10px;font-size:13px}.top .badge{font-size:11px;padding:4px 7px}}
+/* ลิงก์เข้าสู่ระบบเจ้าหน้าที่ (ไม่เด่น) */
+.stafflink{display:flex;justify-content:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.linkbtn{min-height:34px;padding:0 12px;background:none;border:0;box-shadow:none;color:var(--mut);font:400 13px var(--fb),Sarabun,sans-serif;border-radius:99px}
+.linkbtn:hover{filter:none;background:rgba(var(--sh),.06);color:var(--ink)}
+.fx-full .linkbtn::before{display:none}
+.backlink{margin:-6px 0 4px -10px}
 /* ยังไม่เข้าสู่ระบบ: ซ่อนแถบหัวเว็บ */
 .guest .top{display:none}
 .guest main{padding-top:max(14px,env(safe-area-inset-top))}
@@ -974,10 +980,6 @@ function showLogin() {
     <h1 id="lgTitle">Digital Event Passport</h1>
     <p id="lgSub">เข้าสู่ระบบเพื่อดู Passport สะสมบูท และรับเกียรติบัตรเมื่อทำกิจกรรมครบ</p>
   </section>
-  <div class="tabs" role="tablist">
-    <button class="tab on" data-lt="st" type="button">นักเรียน</button>
-    <button class="tab" data-lt="sf" type="button">เจ้าหน้าที่ / แอดมิน</button>
-  </div>
   <form class="card" id="fSt" autocomplete="off">
     <h2>นักเรียนเข้าสู่ระบบ</h2>
     <div class="msg warn hide" id="stClosed"></div>
@@ -990,8 +992,10 @@ function showLogin() {
     <button class="wide big" type="submit">เข้าสู่ระบบ</button>
     </div>
     <p class="small mut" id="consent" style="margin-top:12px"></p>
+    <div class="stafflink"><button type="button" class="linkbtn" data-lt="sf">🔒 สำหรับเจ้าหน้าที่ / แอดมิน →</button></div>
   </form>
   <form class="card hide" id="fSf">
+    <button type="button" class="linkbtn backlink" data-lt="st">← กลับไปหน้านักเรียน</button>
     <h2>เจ้าหน้าที่บูท / แอดมิน</h2>
     <label for="lUser">ชื่อผู้ใช้</label>
     <input id="lUser" required autocomplete="username" autocapitalize="none">
@@ -1002,9 +1006,10 @@ function showLogin() {
   updateLoginPublic();
   const back = $('#lgBack'); if (back) back.addEventListener('click', () => { showLanding(); window.scrollTo(0, 0); });
   $$('[data-lt]').forEach(b => b.addEventListener('click', () => {
-    $$('[data-lt]').forEach(x => x.classList.toggle('on', x === b));
-    $('#fSt').classList.toggle('hide', b.dataset.lt !== 'st');
-    $('#fSf').classList.toggle('hide', b.dataset.lt !== 'sf');
+    const sf = b.dataset.lt === 'sf';
+    $('#fSt').classList.toggle('hide', sf);
+    $('#fSf').classList.toggle('hide', !sf);
+    $(sf ? '#lUser' : '#lName').focus({ preventScroll: true });
   }));
   $('#fSt').addEventListener('submit', e => {
     e.preventDefault();
