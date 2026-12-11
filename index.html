@@ -254,6 +254,32 @@ td.n,th.n{text-align:right;white-space:nowrap}
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}}
 
+/* นักเรียน: ชั้น → ห้อง */
+.gtabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.gt{flex-direction:column;align-items:flex-start;gap:2px;min-height:0;padding:12px 14px;border-radius:var(--r);background:rgba(var(--gl),calc(var(--ga) + .1));color:var(--ink);border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--hi),0 10px 24px -14px rgba(var(--sh),.4);text-align:left;width:100%}
+.gt b{font-size:22px;line-height:1.1}.gt span,.gt small{font-size:12.5px;color:var(--mut);font-weight:600}
+.gt.on{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),linear-gradient(135deg,var(--pri2),var(--pri));color:#fff;border-color:rgba(255,255,255,.4)}
+.gt.on span,.gt.on small{color:rgba(255,255,255,.88)}
+.mini{display:block;width:100%;height:6px;border-radius:9px;background:rgba(var(--pri-rgb),.14);overflow:hidden;margin:6px 0 2px}
+.mini em{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .8s cubic-bezier(.3,1.2,.5,1)}
+.gt.on .mini{background:rgba(255,255,255,.25)}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.room{flex-direction:column;align-items:stretch;gap:8px;min-height:0;padding:12px;border-radius:var(--r);background:rgba(var(--gl),calc(var(--ga) + .14));color:var(--ink);border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--hi),0 10px 24px -16px rgba(var(--sh),.45);text-align:center;width:100%}
+.room.on{outline:3px solid var(--acc);outline-offset:1px;background:rgba(var(--gl),calc(var(--ga) + .4))}
+@media (hover:hover){.room:hover,.gt:hover{transform:translateY(-2px)}}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:6px}.rh b{font-size:17px}
+.ring{--p:50;width:84px;height:84px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pri) calc(var(--p) * 1%),rgba(var(--pri-rgb),.13) 0)}
+.ring span{width:66px;height:66px;border-radius:50%;background:rgba(var(--gl),.95);display:grid;place-items:center;align-content:center;font:700 20px/1.1 var(--fh),Prompt;color:var(--info);box-shadow:inset 0 2px 6px rgba(0,0,0,.08)}
+:root[data-theme=dark] .ring span{background:#141c3a}
+.ring small{font-size:12px;color:var(--mut);font-weight:600}
+.dots{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.dots i{width:12px;height:12px;border-radius:50%;background:rgba(var(--sh),.13)}.dots i.on{background:var(--ok);box-shadow:0 0 0 2px rgba(17,160,100,.15)}
+:root[data-theme=dark] .dots i{background:rgba(255,255,255,.15)}
+.stu-table th,.stu-table td{min-width:auto}
+.stu-table td:nth-child(3){min-width:150px}
+.stu-table td:last-child{white-space:nowrap}
+@media(max-width:620px){.stu-table .c-no,.stu-table .c-dots{display:none}.stu-h{flex-basis:100%}.stu-table th,.stu-table td{padding:9px 4px;font-size:13.5px}.stu-table td:nth-child(3){min-width:110px}.stu-table .pill{font-size:11.5px;padding:2px 7px}.stu-table th{font-size:12px}.stu-table td:last-child{white-space:normal}.stu-table td:last-child .pill{margin:1px 0}}
+@media(max-width:520px){.gtabs{grid-template-columns:repeat(3,1fr)}.gt{padding:10px}.gt b{font-size:18px}.rooms{grid-template-columns:repeat(2,1fr)}}
+
 /* แท็บธีม */
 .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .preset{flex-direction:column;align-items:stretch;gap:6px;min-height:0;padding:8px;border-radius:calc(var(--r) * .7);background:rgba(var(--gl),.4);color:var(--ink);border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--hi);font-size:13px}
@@ -1511,54 +1537,116 @@ function parseSheet(aoa) {
   });
   return { rows: out, bad: bad };
 }
-function adStudents(p) {
-  p.innerHTML = `
-  <div class="card"><h2>นำเข้ารายชื่อจาก Excel</h2>
-    <p class="small mut">ไฟล์ .xlsx / .xls / .csv แถวหัวตารางต้องมีคอลัมน์: <b>รหัสประจำตัว</b>, <b>ชื่อ</b> (หรือ ชื่อ-นามสกุล / แยก คำนำหน้า, ชื่อ, นามสกุล), <b>ชั้น</b> (เช่น ม.1 หรือ 1 หรือ ม.1/3), <b>ห้อง</b></p>
-    <input type="file" id="stFile" accept=".xlsx,.xls,.csv">
-    <div id="stPrev"></div>
-  </div>
-  <div class="card"><div class="row"><h2 class="sp" style="margin:0">เพิ่มนักเรียนทีละคน</h2><button type="button" id="stAdd">+ เพิ่มนักเรียน</button></div>
-    <p class="small mut" style="margin:6px 0 0">ใช้เพิ่มคนที่ตกหล่นจากไฟล์ Excel หรือแก้ไขชื่อ/ชั้นได้จากผลการค้นหาด้านล่าง</p>
-  </div>
-  <div class="card"><h2>ค้นหานักเรียน</h2>
-    <form class="row" id="stQ"><input id="stQq" placeholder="ชื่อหรือรหัส" style="flex:2 1 180px">
-      <select id="stQg" style="flex:1 1 100px"><option value="">ทุกชั้น</option>${[1, 2, 3, 4, 5, 6].map(g => `<option value="${g}">ม.${g}</option>`).join('')}</select>
-      <label class="chk" style="flex:1 1 140px"><input type="checkbox" id="stQn">ยังไม่ครบ</label>
-      <button type="submit">ค้นหา</button></form>
-    <div id="stRes" style="margin-top:10px"></div>
-  </div>`;
-  $('#stFile').addEventListener('change', async e => {
+/* ----- นักเรียน: แยกชั้น → ห้อง → รายชื่อ ----- */
+let stuGrade = 0, stuRoom = null, stuFilter = 'all', stuP = null;
+const roomName = (g, r) => r ? 'ม.' + g + '/' + r : 'ม.' + g + ' (ไม่ระบุห้อง)';
+const pctTone = r => r >= .8 ? 'p-ok' : r >= .4 ? 'p-warn' : 'p-bad';
+async function adStudents(p) {
+  stuP = p;
+  p.innerHTML = `<div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">นักเรียนทั้งหมด <span class="pill p-blue" id="stTot">…</span></h2>
+      <form id="stQ" class="row" style="gap:8px;flex:1 1 260px;max-width:380px"><input id="stQq" placeholder="ค้นหาชื่อหรือรหัส (ทุกชั้น)" style="flex:1"><button type="submit" class="btn2">ค้นหา</button></form>
+      <button type="button" class="btn2" id="stImpBtn">⬆ นำเข้า Excel</button><button type="button" id="stAdd">+ เพิ่มนักเรียน</button></div>
+    <div id="stSearch"></div>
+    <div class="secttl">① เลือกระดับชั้น</div><div class="gtabs" id="stG">${LOADING}</div>
+    <div id="stRooms"></div><div id="stList"></div>`;
+  $('#stImpBtn', p).addEventListener('click', importDialog);
+  $('#stAdd', p).addEventListener('click', () => studentForm(null, () => adStudents(p)));
+  $('#stQ', p).addEventListener('submit', e => {
+    e.preventDefault();
+    const q = $('#stQq', p).value.trim(), box = $('#stSearch', p);
+    if (!q) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="card">' + LOADING + '</div>';
+    api('adminSearchStudents', S.token, q, '', false).then(list => {
+      box.innerHTML = `<div class="card"><div class="row" style="margin-bottom:6px"><h3 class="sp" style="margin:0">ผลการค้นหา "${esc(q)}" · ${list.length}${list.length >= 60 ? '+' : ''} คน</h3><button type="button" class="btn2" data-x>ปิด</button></div>
+        ${list.length ? `<div class="scroll"><table><thead><tr><th>รหัส</th><th>ชื่อ-นามสกุล</th><th>ชั้น</th><th class="n">ผ่าน/เกณฑ์</th><th>สถานะ</th></tr></thead><tbody>${list.map(s => `<tr data-sid="${esc(s.studentId)}" style="cursor:pointer"><td>${esc(s.studentId)}</td><td><u>${esc(s.name)}</u></td><td>${esc(cls(s))}</td><td class="n">${s.passedCount}/${s.required}</td><td>${s.done ? '<span class="pill p-ok">ครบ</span>' : '<span class="pill p-warn">ยังไม่ครบ</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">ไม่พบ</p>'}</div>`;
+      $('[data-x]', box).addEventListener('click', () => { box.innerHTML = ''; $('#stQq', p).value = ''; });
+      $$('[data-sid]', box).forEach(tr => tr.addEventListener('click', () => studentDetail(tr.dataset.sid)));
+    }).catch(err => errBox(box, err));
+  });
+  let sum;
+  try { sum = await api('adminStudentsSummary', S.token); } catch (e) { return errBox($('#stG', p), e); }
+  if (stuP !== p) return;
+  const total = sum.reduce((a, g) => a + g.students, 0);
+  $('#stTot', p).textContent = total.toLocaleString('th-TH') + ' คน';
+  if (!sum.length) { $('#stG', p).outerHTML = '<div class="card"><h3>ยังไม่มีนักเรียนในระบบ</h3><p class="mut">กด "นำเข้า Excel" หรือ "+ เพิ่มนักเรียน" ด้านบน</p></div>'; return; }
+  if (!sum.some(g => g.grade === stuGrade)) { stuGrade = sum[0].grade; stuRoom = null; }
+  const drawGrades = () => {
+    $('#stG', p).innerHTML = sum.map(g => { const r = g.students ? g.done / g.students : 0; return `<button type="button" class="gt ${g.grade === stuGrade ? 'on' : ''}" data-g="${g.grade}">
+      <b>${g.grade ? 'ม.' + g.grade : 'ไม่ระบุชั้น'}</b><span>${g.students.toLocaleString('th-TH')} คน · ${g.rooms.length} ห้อง</span><i class="mini"><em style="width:${(r * 100).toFixed(0)}%"></em></i><small>ครบเกณฑ์ ${(r * 100).toFixed(0)}%</small></button>`; }).join('');
+    $$('[data-g]', p).forEach(b => b.addEventListener('click', () => { stuGrade = Number(b.dataset.g); stuRoom = null; stuFilter = 'all'; drawGrades(); drawRooms(); }));
+  };
+  const drawRooms = () => {
+    const g = sum.find(x => x.grade === stuGrade), box = $('#stRooms', p);
+    if (stuRoom === null && g.rooms.length) stuRoom = g.rooms[0].room;
+    box.innerHTML = `<div class="card"><div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">${g.grade ? 'ม.' + g.grade : 'ไม่ระบุชั้น'} · ${g.rooms.length} ห้อง <span class="pill p-blue">${g.students} คน</span> <span class="pill p-ok">ครบเกณฑ์ ${g.done} คน</span></h2>
+      <span class="small mut">② เลือกห้องเพื่อดูรายชื่อ</span><button type="button" class="btn2" id="dlGrade">ดาวน์โหลดทั้งชั้น (Excel)</button></div>
+      <div class="rooms">${g.rooms.map(r => { const k = r.students ? r.done / r.students : 0; return `<button type="button" class="room ${r.room === stuRoom ? 'on' : ''}" data-r="${esc(r.room)}">
+        <div class="rh"><b>${esc(roomName(g.grade, r.room))}</b><span class="pill ${pctTone(k)}">${(k * 100).toFixed(0)}%</span></div>
+        <div class="ring" style="--p:${(k * 100).toFixed(1)}"><span>${r.done}<small>/${r.students}</small></span></div>
+        <div class="small mut">ครบ ${r.done} · ยังไม่ครบ ${r.students - r.done}</div></button>`; }).join('')}</div></div>`;
+    $$('[data-r]', box).forEach(b => b.addEventListener('click', () => { stuRoom = b.dataset.r; stuFilter = 'all'; $$('.room', box).forEach(x => x.classList.toggle('on', x === b)); drawList(); $('#stList', p).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    $('#dlGrade', box).addEventListener('click', e => busyBtn(e.target, async () => exportStudents(await api('adminRoomStudents', S.token, g.grade, '*'), (g.grade ? 'ม.' + g.grade : 'ไม่ระบุชั้น'))));
+    drawList();
+  };
+  const drawList = async () => {
+    const box = $('#stList', p), g = stuGrade, r = stuRoom;
+    if (r === null) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="card">' + LOADING + '</div>';
+    let list; try { list = await api('adminRoomStudents', S.token, g, r); } catch (e) { return errBox(box, e); }
+    if (g !== stuGrade || r !== stuRoom) return;
+    const nDone = list.filter(x => x.done).length;
+    const show = list.filter(x => stuFilter === 'all' || (stuFilter === 'done') === x.done);
+    const dots = s => { const n = Math.max(s.required, s.passedCount, 1), m = Math.min(n, 10); return `<div class="dots" title="ผ่าน ${s.passedCount} บูท">${Array.from({ length: m }, (_, k) => `<i class="${k < s.passedCount ? 'on' : ''}"></i>`).join('')}${n > 10 ? '<span class="small mut">…</span>' : ''}</div>`; };
+    box.innerHTML = `<div class="card"><div class="row" style="margin-bottom:10px"><h2 class="sp stu-h" style="margin:0">③ ${esc(roomName(g, r))} · ${list.length} คน</h2>
+      <div class="seg">${[['all', 'ทั้งหมด ' + list.length], ['done', 'ครบ ' + nDone], ['not', 'ยังไม่ครบ ' + (list.length - nDone)]].map(f => `<button type="button" data-f="${f[0]}" class="${stuFilter === f[0] ? 'on' : ''}">${f[1]}</button>`).join('')}</div>
+      <button type="button" class="btn2" id="dlRoom">ดาวน์โหลดห้องนี้</button></div>
+      ${show.length ? `<div class="scroll"><table class="stu-table"><thead><tr><th class="n c-no">ลำดับ</th><th>รหัส</th><th>ชื่อ-นามสกุล</th><th class="c-dots">บูทที่ผ่าน</th><th class="n">ผ่าน</th><th>สถานะ</th></tr></thead><tbody>
+      ${show.map((s, k) => `<tr data-sid="${esc(s.studentId)}" style="cursor:pointer"><td class="n c-no">${k + 1}</td><td>${esc(s.studentId)}</td><td><u>${esc(s.name)}</u></td><td class="c-dots">${dots(s)}</td><td class="n">${s.passedCount}/${s.required}</td>
+        <td>${s.done ? '<span class="pill p-ok">ครบ</span>' : `<span class="pill p-warn">ยังไม่ครบ</span>${s.mandatoryLeft ? ' <span class="pill p-bad">ขาดบูทบังคับ</span>' : ''}`}</td></tr>`).join('')}</tbody></table></div>
+      <p class="small mut" style="margin-top:8px">กดชื่อเพื่อดูรายละเอียด แก้ไข หรือยกเลิกการผ่านบูท</p>` : '<p class="mut">ไม่มีนักเรียนในกลุ่มนี้</p>'}</div>`;
+    $$('[data-f]', box).forEach(b => b.addEventListener('click', () => { stuFilter = b.dataset.f; drawList(); }));
+    $$('[data-sid]', box).forEach(tr => tr.addEventListener('click', () => studentDetail(tr.dataset.sid)));
+    $('#dlRoom', box).addEventListener('click', e => busyBtn(e.target, async () => exportStudents(list, roomName(g, r))));
+  };
+  drawGrades(); drawRooms();
+}
+async function exportStudents(list, label) {
+  await loadLib(LIB.xlsx);
+  const rows = [['ลำดับ', 'รหัสประจำตัว', 'ชื่อ-นามสกุล', 'ชั้น', 'ห้อง', 'ผ่าน (บูท)', 'เกณฑ์ (บูท)', 'สถานะ']].concat(
+    list.map((s, k) => [k + 1, s.studentId, s.name, s.grade ? 'ม.' + s.grade : '', s.room, s.passedCount, s.required, s.done ? 'ครบ' : 'ยังไม่ครบ']));
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 34 }, { wch: 6 }, { wch: 6 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'รายชื่อ');
+  XLSX.writeFile(wb, 'รายชื่อนักเรียน_' + label.replace(/[\/\s()]+/g, '_') + '.xlsx');
+}
+function importDialog() {
+  const m = modal(`<div class="row"><h2 class="sp" style="margin:0">นำเข้ารายชื่อจาก Excel</h2><button type="button" class="btn2" data-close>ปิด</button></div>
+    <p class="small mut" style="margin-top:8px">ไฟล์ .xlsx / .xls / .csv แถวหัวตารางต้องมีคอลัมน์: <b>รหัสประจำตัว</b>, <b>ชื่อ</b> (หรือ ชื่อ-นามสกุล / แยก คำนำหน้า, ชื่อ, นามสกุล), <b>ชั้น</b> (เช่น ม.1 หรือ 1 หรือ ม.1/3), <b>ห้อง</b></p>
+    <input type="file" id="stFile" accept=".xlsx,.xls,.csv"><div id="stPrev"></div>`);
+  $('#stFile', m).addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
-    const pv = $('#stPrev'); pv.innerHTML = LOADING;
+    const pv = $('#stPrev', m); pv.innerHTML = LOADING;
     try {
       await loadLib(LIB.xlsx);
       const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
       const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
       const r = parseSheet(aoa);
-      pv.innerHTML = `<div class="msg ok">พบนักเรียน ${r.rows.length} คน</div>
+      const byRoom = {}; r.rows.forEach(x => { const k = roomName(x.grade, x.room); byRoom[k] = (byRoom[k] || 0) + 1; });
+      pv.innerHTML = `<div class="msg ok">พบนักเรียน ${r.rows.length} คน · ${Object.keys(byRoom).length} ห้อง</div>
         ${r.bad.length ? `<div class="msg warn">ข้ามแถวที่ข้อมูลไม่ครบหรือชั้นไม่ถูกต้อง ${r.bad.length} แถว (แถวที่ ${esc(r.bad.slice(0, 15).join(', '))}${r.bad.length > 15 ? '…' : ''})</div>` : ''}
         <div class="scroll"><table><tr><th>รหัส</th><th>ชื่อ</th><th>ชั้น</th></tr>${r.rows.slice(0, 5).map(x => `<tr><td>${esc(x.studentId)}</td><td>${esc(x.name)}</td><td>${esc(cls(x))}</td></tr>`).join('')}</table></div>
         <p class="small mut">แสดง 5 แถวแรก</p>
         <label class="chk"><input type="radio" name="imMode" value="merge" checked>เพิ่ม/อัปเดต (คนเดิมรหัสเดิมจะถูกแก้ข้อมูล)</label>
         <label class="chk"><input type="radio" name="imMode" value="replace">แทนที่รายชื่อทั้งหมด</label>
         <button type="button" id="stImp" ${r.rows.length ? '' : 'disabled'}>นำเข้า ${r.rows.length} คน</button>`;
-      $('#stImp').addEventListener('click', ev => busyBtn(ev.target, async () => {
-        const mode = $('[name=imMode]:checked').value;
-        const res = await api('adminImportStudents', S.token, r.rows, mode);
+      $('#stImp', m).addEventListener('click', ev => busyBtn(ev.target, async () => {
+        const res = await api('adminImportStudents', S.token, r.rows, $('[name=imMode]:checked', m).value);
         pv.innerHTML = `<div class="msg ok">นำเข้าแล้ว ${res.imported} คน · ในระบบตอนนี้ ${res.total} คน</div>`;
         e.target.value = '';
+        if (stuP && document.body.contains(stuP)) adStudents(stuP);
       }));
     } catch (err) { pv.innerHTML = '<div class="msg bad">' + esc(err.message) + '</div>'; }
-  });
-  $('#stAdd').addEventListener('click', () => studentForm(null, () => { $('#stQq').value = ''; $('#stQ').requestSubmit(); }));
-  $('#stQ').addEventListener('submit', e => {
-    e.preventDefault();
-    const res = $('#stRes'); res.innerHTML = LOADING;
-    api('adminSearchStudents', S.token, $('#stQq').value, $('#stQg').value, $('#stQn').checked).then(list => {
-      res.innerHTML = list.length ? `<div class="scroll"><table class="stack"><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ชั้น</th><th class="n">ผ่าน</th><th>สถานะ</th></tr></thead><tbody>${list.map(s => `<tr data-sid="${esc(s.studentId)}" style="cursor:pointer"><td>${esc(s.studentId)}</td><td><u>${esc(s.name)}</u></td><td>${esc(cls(s))}</td><td class="n">${s.passedCount}/${s.required}</td><td>${s.done ? '<span class="pill p-ok">ครบ</span>' : '<span class="pill p-warn">ยังไม่ครบ</span>'}</td></tr>`).join('')}</tbody></table></div>${list.length >= 60 ? '<p class="small mut">แสดง 60 รายการแรก</p>' : ''}` : '<p class="mut">ไม่พบ</p>';
-      $$('[data-sid]', res).forEach(tr => tr.addEventListener('click', () => studentDetail(tr.dataset.sid)));
-    }).catch(err => errBox(res, err));
   });
 }
 function studentForm(s, done) {
@@ -1596,7 +1684,7 @@ async function studentDetail(sid) {
       <div id="dPh"></div>
       <button type="button" class="btn2 wide" id="dCert" style="margin-top:10px">ดูตัวอย่างเกียรติบัตรของนักเรียนคนนี้</button><div id="dCertOut" style="margin-top:10px"></div>`;
     $('#dEdit', c).addEventListener('click', () => studentForm(d.student, act => {
-      const q = $('#stQ'); if (q) q.requestSubmit();
+      if (stuP && document.body.contains(stuP)) adStudents(stuP);
       if (act === 'deleted') m.remove();
       else api('adminStudentDetail', S.token, sid).then(draw).catch(() => {});
     }));
