@@ -501,6 +501,65 @@ button,.btn{overflow:hidden}
 .fx-full .lp-img.ok::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;transition:background-position .9s ease}
 .fx-full .lp-img.ok:hover::after{background-position:-60% 0}
 
+/* ============ คำถามประจำบูท ============ */
+.modal>.card.wide{width:min(780px,100%)}
+.tmode{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tm{position:relative;display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center;margin:0;padding:12px 14px;border-radius:calc(var(--r) * .8);cursor:pointer;
+  background:rgba(var(--gl),.45);border:1.5px solid var(--fieldb);transition:.2s}
+.tm input{position:absolute;opacity:0}
+.tm i{grid-row:span 2;font-style:normal;font-size:26px;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(var(--sh),.06)}
+.tm b{font-size:16px}.tm small{color:var(--mut);font-weight:400}
+.tm:has(input:checked){border-color:var(--pri);background:rgba(var(--pri-rgb),.1);box-shadow:0 0 0 3px rgba(var(--pri-rgb),.15)}
+.tm:has(input:checked) i{background:var(--pri);color:#fff}
+.tm:has(input:checked)::after{content:"✓";position:absolute;right:12px;top:10px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:#fff;font-weight:700;font-size:14px}
+.tm:has(input:focus-visible){outline:3px solid var(--acc)}
+.qlist{display:grid;gap:12px;margin-top:12px}
+.qed{padding:12px;border-radius:calc(var(--r) * .8);background:rgba(var(--gl),.4);border:1px solid var(--fieldb);border-left:5px solid var(--pri)}
+.qed[data-type=text]{border-left-color:#10b981}.qed[data-type=match]{border-left-color:#ec4899}
+.qhd{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.qhd button{min-height:34px;padding:0 10px;font-size:13px}
+.qch{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0}
+.qc{display:flex;align-items:center;gap:8px;margin:0;font-weight:400}
+.qc input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--ok);box-shadow:none}
+.qc b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--pri-rgb),.12);color:var(--info)}
+.qc:has(input:checked) b{background:var(--ok);color:#fff}
+.qc input[data-c]{padding:9px 12px}
+.qm{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:6px 0}
+.qm input{padding:9px 12px}
+.qadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.qadd button{min-height:40px;font-size:14px}
+.qmc{margin-top:12px}
+.vperm .sw{margin:8px 0}
+/* หน้าตอบคำถามของนักเรียน */
+.qbox{padding:14px;border-radius:calc(var(--r) * .8);background:rgba(var(--gl),.45);border:1px solid var(--gb);margin-bottom:12px}
+.qbox.is-ok{border-color:rgba(17,160,100,.45);background:rgba(17,160,100,.07)}.qbox.is-bad{border-color:rgba(220,50,40,.35);background:rgba(220,50,40,.05)}
+.qtitle{display:flex;gap:10px;align-items:flex-start;font:600 16px/1.45 var(--fh),Prompt;margin-bottom:10px}
+.qnum{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:#fff;font-size:14px}
+.is-ok .qnum{background:var(--ok)}.is-bad .qnum{background:var(--bad)}
+.opts{display:grid;gap:8px}
+.opt{justify-content:flex-start;gap:12px;min-height:50px;padding:8px 14px;border-radius:14px;text-align:left;color:var(--ink);background:rgba(var(--gl),.7);border:1.5px solid var(--fieldb);box-shadow:inset 0 1px 0 var(--hi);font-weight:400}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--pri-rgb),.12);color:var(--info)}
+.opt.on{border-color:var(--pri);background:rgba(var(--pri-rgb),.12);box-shadow:0 0 0 3px rgba(var(--pri-rgb),.18)}
+.opt.on b{background:var(--pri);color:#fff}
+.mrows{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center;padding:6px 10px;border-radius:12px;background:rgba(var(--gl),.5)}
+.mrow select{padding:9px 10px}
+.qres{text-align:center;padding:10px 0}
+.qres .okmark{margin:0 auto 6px;width:80px;height:80px}
+.qbig{font-size:56px}
+.qscore{font:700 22px var(--fh),Prompt;color:var(--mut)}.qscore b{font-size:56px;color:var(--info)}
+.qres.ok .qscore b{color:var(--ok)}
+.qdots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.qdots span{padding:4px 10px;border-radius:99px;font-weight:600;font-size:13px}
+.qdots .ok{background:rgba(17,160,100,.15);color:var(--ok)}.qdots .bad{background:rgba(220,50,40,.12);color:var(--bad)}
+/* ขั้นตอนบนการ์ดบูทของนักเรียน */
+.step{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(var(--gl),.45);border:1px solid var(--gb)}
+.step .sn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--pri-rgb),.12);font-size:17px}
+.step.done{background:rgba(17,160,100,.1);border-color:rgba(17,160,100,.3)}
+.step.done .sn{background:var(--ok);color:#fff;font-weight:700}
+.step .btn,.step button{min-height:40px;padding:0 14px;font-size:14px}
+@media(max-width:520px){.tmode{grid-template-columns:1fr}.qm{grid-template-columns:1fr;gap:4px}.qm span{display:none}.mrow{grid-template-columns:1fr}}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- เกียรติบัตร (วาดที่ 1123×794 = A4 แนวนอน · ไม่ใช้ตัวแปรธีม) ---------- */
@@ -1195,17 +1254,24 @@ function stBooths(p) {
   if (!H.booths.length) { p.innerHTML = '<div class="card">ยังไม่มีบูทสำหรับระดับชั้นของคุณ</div>'; return; }
   p.innerHTML = `<h2>บูทกิจกรรม <span class="pill p-blue">${esc(progressText())}</span></h2><div class="stamps">` + H.booths.map(b => {
     let act = '';
+    const bv = b.view || {};
+    const view = (b.hasPhoto && H.viewPhoto !== false && bv.photo !== false ? `<button type="button" class="btn2" data-view="${esc(b.boothId)}">🖼 ดูรูปที่ส่ง</button>` : '') + (b.answered && H.viewAnswers !== false && bv.answers !== false ? `<button type="button" class="btn2" data-ans="${esc(b.boothId)}">📄 ดูคำตอบที่ส่ง</button>` : '');
     if (b.passed) act = `<span class="pill p-ok">ผ่านแล้ว ${esc(tm(b.passedAt))}</span>`;
-    else if (b.requirePhoto) {
-      act = (b.hasPhoto ? '<div class="msg ok small" style="margin:0">อัปโหลดรูปแล้ว ให้เจ้าหน้าที่สแกน QR ได้เลย</div>' : '') +
-        `<div class="row"><label class="btn btnY" style="margin:0">${b.hasPhoto ? 'ถ่ายรูปใหม่' : 'ถ่ายรูป / เลือกรูป'}<input type="file" accept="image/*" class="hide" data-up="${esc(b.boothId)}"></label>` +
-        (b.hasPhoto ? `<button type="button" class="btn2" data-view="${esc(b.boothId)}">ดูรูป</button>` : '') + '</div>';
-    } else act = '<span class="pill p-blue">ให้เจ้าหน้าที่สแกน QR</span>';
+    else {
+      const steps = [];
+      if (b.requirePhoto) steps.push(`<div class="step ${b.hasPhoto ? 'done' : ''}"><span class="sn">${b.hasPhoto ? '✓' : '📷'}</span><div class="sp"><b>ถ่ายรูป</b><div class="small mut">${b.hasPhoto ? 'อัปโหลดแล้ว' : 'ถ่ายรูปที่บูทแล้วอัปโหลด'}</div></div>
+        <label class="btn ${b.hasPhoto ? 'btn2' : 'btnY'}" style="margin:0">${b.hasPhoto ? 'ถ่ายใหม่' : 'ถ่ายรูป'}<input type="file" accept="image/*" class="hide" data-up="${esc(b.boothId)}"></label></div>`);
+      if (b.requireQuiz) steps.push(`<div class="step ${b.quizPassed ? 'done' : ''}"><span class="sn">${b.quizPassed ? '✓' : '📝'}</span><div class="sp"><b>ตอบคำถาม ${b.quizCount} ข้อ</b><div class="small mut">${b.quizPassed ? 'ผ่านแล้ว ถูก ' + b.quizScore + '/' + b.quizTotal : b.answered ? 'ครั้งล่าสุดถูก ' + b.quizScore + '/' + b.quizTotal + ' ต้องถูก ' + b.minCorrect + ' ข้อ' : 'ต้องถูกอย่างน้อย ' + b.minCorrect + ' ข้อ'}</div></div>
+        ${b.quizPassed ? '' : `<button type="button" class="btnY" data-quiz="${esc(b.boothId)}">${b.answered ? 'ตอบใหม่' : 'เริ่มตอบ'}</button>`}</div>`);
+      const ready = (!b.requirePhoto || b.hasPhoto) && (!b.requireQuiz || b.quizPassed);
+      act = steps.join('') + (steps.length ? (ready ? '<div class="msg ok small" style="margin:0">ครบเงื่อนไขแล้ว ให้เจ้าหน้าที่สแกน QR ได้เลย</div>' : '') : '<span class="pill p-blue">ให้เจ้าหน้าที่สแกน QR</span>');
+    }
+    if (view) act += `<div class="row">${view}</div>`;
     return `<article class="stamp ${b.passed ? 'done' : ''}">
       <div class="hd"><div class="seal">${b.passed ? '✓' : esc(b.boothId.slice(0, 4))}</div>
         <div><h3 style="margin:0">${esc(b.name)}</h3>${b.location ? `<div class="small mut">${esc(b.location)}</div>` : ''}</div></div>
       ${b.description ? `<div class="small">${esc(b.description)}</div>` : ''}
-      <div class="row">${b.mandatory ? '<span class="pill p-bad">บูทบังคับ</span>' : ''}${b.requirePhoto ? '<span class="pill p-warn">ต้องมีรูป</span>' : ''}</div>
+      <div class="row">${b.mandatory ? '<span class="pill p-bad">บูทบังคับ</span>' : ''}${taskPills(b)}</div>
       ${act}</article>`;
   }).join('') + '</div>';
   $$('[data-up]', p).forEach(inp => inp.addEventListener('change', () => {
@@ -1218,6 +1284,8 @@ function stBooths(p) {
       Object.assign(H, r); toast('อัปโหลดรูปแล้ว'); renderStudent();
     }).finally(() => { lab.style.opacity = 1; });
   }));
+  $$('[data-quiz]', p).forEach(b => b.addEventListener('click', () => openQuiz(b.dataset.quiz)));
+  $$('[data-ans]', p).forEach(b => b.addEventListener('click', () => showAnswers('', b.dataset.ans)));
   $$('[data-view]', p).forEach(b => b.addEventListener('click', () => busyBtn(b, async () => {
     const u = await api('getBoothPhoto', S.token, '', b.dataset.view);
     modal(u ? `<img class="thumb" style="max-height:70vh;object-fit:contain" src="${u}" alt="รูปที่อัปโหลด"><button type="button" class="wide btn2" data-close style="margin-top:10px">ปิด</button>` : 'ไม่พบรูป <button type="button" data-close>ปิด</button>');
@@ -1310,6 +1378,161 @@ async function showCert(d, out) {
   $('#cOpen').addEventListener('click', () => { const w = window.open(pdf.output('bloburl'), '_blank'); if (!w) toast('เบราว์เซอร์บล็อกการเปิดหน้าต่างใหม่'); });
 }
 
+/* ============ คำถามประจำบูท: ตัวแก้ไข (แอดมิน/เจ้าหน้าที่) ============ */
+const CHL = ['ก', 'ข', 'ค', 'ง', 'จ', 'ฉ'];
+const QTYPE = { choice: 'ปรนัย ก ข ค ง', text: 'ตอบสั้น', match: 'จับคู่' };
+let qSeq = 0;
+function qEditHTML(q) {
+  q = q || {};
+  const id = 'q' + (++qSeq);
+  let body = '';
+  if (q.type === 'choice') {
+    const n = Math.max(4, (q.choices || []).length), ch = (q.choices || []).concat(Array(6).fill('')).slice(0, n);
+    body = `<div class="qch">${ch.map((c, i) => `<label class="qc"><input type="radio" name="${id}" data-ans value="${i}" ${q.answer === i ? 'checked' : ''} aria-label="ตัวเลือก ${CHL[i]} เป็นคำตอบที่ถูก"><b>${CHL[i]}</b><input data-c value="${esc(c)}" placeholder="ตัวเลือก ${CHL[i]}"></label>`).join('')}</div>
+      <div class="row"><span class="small mut sp">● กดวงกลมหน้าตัวเลือกที่ถูก · ตัวเลือกที่เว้นว่างจะไม่แสดง</span>${n < 6 ? '<button type="button" class="ghost" data-addch>+ ตัวเลือก</button>' : ''}</div>`;
+  } else if (q.type === 'text') {
+    body = `<label>คำตอบที่ถูก (หลายคำตอบคั่นด้วย , · เว้นว่าง = พิมพ์อะไรก็ผ่าน)</label><input data-ta value="${esc((q.answers || []).join(', '))}" placeholder="เช่น ไฮโดรเจน, Hydrogen">
+      <p class="small mut" style="margin:4px 0 0">ไม่สนตัวพิมพ์เล็ก/ใหญ่ และช่องว่างหัวท้าย</p>`;
+  } else {
+    const pairs = (q.pairs || []).concat(Array(8).fill(['', ''])).slice(0, Math.max(3, (q.pairs || []).length));
+    body = `<div class="qmp">${pairs.map(pr => `<div class="qm"><input data-l value="${esc(pr[0])}" placeholder="ฝั่งซ้าย"><span>↔</span><input data-r value="${esc(pr[1])}" placeholder="คู่ที่ถูก"></div>`).join('')}</div>
+      <div class="row"><span class="small mut sp">ใส่คู่ที่ถูกต้อง ระบบจะสลับฝั่งขวาให้นักเรียนจับคู่เอง (ต้องถูกทุกคู่จึงนับข้อนี้)</span><button type="button" class="ghost" data-addpair>+ เพิ่มคู่</button></div>`;
+  }
+  return `<div class="qed" data-type="${q.type}"><div class="qhd"><b class="qn"></b><span class="pill p-blue">${QTYPE[q.type]}</span><span class="sp"></span>
+    <button type="button" class="ghost" data-qm="-1" aria-label="เลื่อนขึ้น">↑</button><button type="button" class="ghost" data-qm="1" aria-label="เลื่อนลง">↓</button><button type="button" class="btnR" data-qdel>ลบ</button></div>
+    <textarea data-q placeholder="พิมพ์คำถาม" style="min-height:64px">${esc(q.q || '')}</textarea>${body}</div>`;
+}
+function taskEditorHTML(t, gv) {
+  const q = t.quiz || { questions: [], minCorrect: 0 };
+  return `<div class="task"><div class="secttl">เงื่อนไขการผ่านบูท (เลือกได้ทั้ง 2 อย่าง)</div>
+    <div class="tmode"><label class="tm"><input type="checkbox" data-tk="photo" ${t.requirePhoto ? 'checked' : ''}><i>📷</i><b>ถ่ายรูป</b><small>นักเรียนอัปโหลดรูปในแอป</small></label>
+      <label class="tm"><input type="checkbox" data-tk="quiz" ${t.requireQuiz ? 'checked' : ''}><i>📝</i><b>ตอบคำถาม</b><small>ต้องตอบถูกตามจำนวนที่กำหนด</small></label></div>
+    <div class="msg warn small" data-tsum style="margin:10px 0 0"></div>
+    <div class="qwrap">
+      <div class="qlist">${q.questions.map(qEditHTML).join('')}</div>
+      <div class="qadd"><span class="small mut">เพิ่มคำถาม:</span><button type="button" class="btn2" data-qa="choice">+ ปรนัย ก ข ค ง</button><button type="button" class="btn2" data-qa="text">+ ตอบสั้น</button><button type="button" class="btn2" data-qa="match">+ จับคู่</button></div>
+      <div class="row qmc"><label for="mc_${qSeq}" style="margin:0">ต้องตอบถูกอย่างน้อย</label><input type="number" id="mc_${qSeq}" data-mc min="1" value="${q.minCorrect || ''}" style="width:90px"><span class="small mut" data-mct></span></div>
+    </div>
+    <div class="secttl" style="margin-top:16px">สิทธิ์ของนักเรียนในบูทนี้</div>
+    <div class="vperm">${[['photo', '🖼 ดูรูปที่ส่ง'], ['answers', '📄 ดูคำตอบที่ส่ง'], ['key', '✅ ดูเฉลยหลังตอบผ่าน']].map(k => `<label class="sw"><input type="checkbox" data-vw="${k[0]}" ${(q.view || {})[k[0]] !== false ? 'checked' : ''}><span></span><div>${k[1]}${gv && gv[k[0]] === false ? '<small style="color:var(--bad)">แอดมินปิดทั้งระบบอยู่ (ตั้งค่าระบบ) จึงยังดูไม่ได้</small>' : ''}</div></label>`).join('')}</div>
+    <p class="small mut" style="margin:4px 0 0">ปิด = นักเรียนไม่เห็นปุ่มนี้ในบูทนี้ ส่วนเจ้าหน้าที่และแอดมินยังดูได้ตามปกติ</p></div>`;
+}
+function bindTaskEditor(root) {
+  const list = $('.qlist', root), wrap = $('.qwrap', root);
+  const sync = () => {
+    const ph = $('[data-tk=photo]', root).checked, qz = $('[data-tk=quiz]', root).checked, items = $$('.qed', list);
+    wrap.classList.toggle('hide', !qz);
+    items.forEach((el, i) => { $('.qn', el).textContent = 'ข้อ ' + (i + 1); });
+    const mc = $('[data-mc]', root); mc.max = Math.max(1, items.length);
+    if (Number(mc.value) > items.length) mc.value = items.length || '';
+    $('[data-mct]', root).textContent = 'จาก ' + items.length + ' ข้อ' + (mc.value ? '' : ' (เว้นว่าง = ต้องถูกทุกข้อ)');
+    const parts = [ph && 'ถ่ายรูป', qz && 'ตอบคำถามให้ผ่าน'].filter(Boolean);
+    const sum = $('[data-tsum]', root);
+    sum.className = 'msg small ' + (parts.length ? 'ok' : 'warn');
+    sum.textContent = parts.length ? 'นักเรียนต้อง' + parts.join(' + ') + ' แล้วให้เจ้าหน้าที่สแกน QR จึงผ่านบูท' : 'ไม่มีเงื่อนไข: เจ้าหน้าที่สแกน QR แล้วผ่านทันที';
+  };
+  root.addEventListener('change', sync);
+  root.addEventListener('input', e => { if (e.target.matches('[data-mc]')) sync(); });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.qa) { list.insertAdjacentHTML('beforeend', qEditHTML({ type: b.dataset.qa })); sync(); $('[data-q]', list.lastElementChild).focus(); return; }
+    const qe = b.closest('.qed'); if (!qe) return;
+    if (b.hasAttribute('data-qdel')) { if (twoStep(b, 'ยืนยันลบ')) { qe.remove(); sync(); } return; }
+    if (b.dataset.qm) { const sib = b.dataset.qm === '-1' ? qe.previousElementSibling : qe.nextElementSibling; if (sib) b.dataset.qm === '-1' ? list.insertBefore(qe, sib) : list.insertBefore(sib, qe); sync(); return; }
+    if (b.hasAttribute('data-addpair')) { $('.qmp', qe).insertAdjacentHTML('beforeend', '<div class="qm"><input data-l placeholder="ฝั่งซ้าย"><span>↔</span><input data-r placeholder="คู่ที่ถูก"></div>'); if ($$('.qm', qe).length >= 8) b.remove(); return; }
+    if (b.hasAttribute('data-addch')) {
+      const n = $$('.qc', qe).length, name = $('[data-ans]', qe).name;
+      $('.qch', qe).insertAdjacentHTML('beforeend', `<label class="qc"><input type="radio" name="${name}" data-ans value="${n}"><b>${CHL[n]}</b><input data-c placeholder="ตัวเลือก ${CHL[n]}"></label>`);
+      if (n + 1 >= 6) b.remove();
+    }
+  });
+  sync();
+}
+function readTask(root) {
+  const qs = $$('.qed', root).map((el, i) => {
+    const n = 'ข้อ ' + (i + 1), q = $('[data-q]', el).value.trim(), type = el.dataset.type;
+    if (!q) throw new Error(n + ': ยังไม่ได้พิมพ์คำถาม');
+    if (type === 'choice') {
+      const choices = []; let answer = -1;
+      $$('.qc', el).forEach(c => { const t = $('[data-c]', c).value.trim(); if (!t) return; if ($('[data-ans]', c).checked) answer = choices.length; choices.push(t); });
+      if (choices.length < 2) throw new Error(n + ': ต้องมีตัวเลือกอย่างน้อย 2 ข้อ');
+      if (answer < 0) throw new Error(n + ': ยังไม่ได้เลือกคำตอบที่ถูก (กดวงกลมหน้าตัวเลือก)');
+      return { type, q, choices, answer };
+    }
+    if (type === 'text') return { type, q, answers: $('[data-ta]', el).value.split(',').map(x => x.trim()).filter(Boolean) };
+    const pairs = $$('.qm', el).map(r => [$('[data-l]', r).value.trim(), $('[data-r]', r).value.trim()]).filter(p => p[0] || p[1]);
+    if (pairs.some(p => !p[0] || !p[1])) throw new Error(n + ': คู่ที่ใส่ต้องมีทั้งซ้ายและขวา');
+    if (pairs.length < 2) throw new Error(n + ': ต้องมีอย่างน้อย 2 คู่');
+    return { type, q, pairs };
+  });
+  const requireQuiz = $('[data-tk=quiz]', root).checked;
+  if (requireQuiz && !qs.length) throw new Error('เลือก "ตอบคำถาม" แล้ว ต้องเพิ่มคำถามอย่างน้อย 1 ข้อ');
+  const view = {}; $$('[data-vw]', root).forEach(i => { view[i.dataset.vw] = i.checked; });
+  return { requirePhoto: $('[data-tk=photo]', root).checked, requireQuiz, quiz: { minCorrect: Number($('[data-mc]', root).value) || qs.length, questions: qs, view } };
+}
+function taskPills(b) {
+  return (b.requirePhoto ? '<span class="pill p-warn">📷 ต้องมีรูป</span> ' : '') + (b.requireQuiz ? `<span class="pill p-blue">📝 ตอบคำถาม ${b.quiz ? b.quiz.questions.length : b.quizCount || ''} ข้อ</span> ` : '');
+}
+
+/* ============ คำถามประจำบูท: นักเรียนตอบ / ดูคำตอบ ============ */
+async function openQuiz(boothId) {
+  const m = modal(LOADING), c = $('.card', m); c.classList.add('wide');
+  let qz; try { qz = await api('getBoothQuiz', S.token, boothId); } catch (e) { c.innerHTML = `<div class="msg bad">${esc(e.message)}</div><button type="button" class="btn2" data-close>ปิด</button>`; return; }
+  const ans = qz.questions.map(q => q.type === 'match' ? q.lefts.map(() => -1) : q.type === 'choice' ? -1 : '');
+  c.innerHTML = `<div class="row"><h2 class="sp" style="margin:0">📝 ${esc(qz.name)}</h2><button type="button" class="btn2" data-close>ปิด</button></div>
+    <p class="small mut" style="margin:8px 0 14px">ตอบถูกอย่างน้อย <b>${qz.minCorrect}</b> จาก ${qz.questions.length} ข้อจึงผ่าน · ถ้าไม่ผ่านตอบใหม่ได้</p>
+    ${qz.questions.map((q, i) => `<div class="qbox" data-i="${i}"><div class="qtitle"><span class="qnum">${i + 1}</span><span>${esc(q.q)}</span></div>
+      ${q.type === 'choice' ? `<div class="opts">${q.choices.map((t, k) => `<button type="button" class="opt" data-o="${k}"><b>${CHL[k]}</b><span>${esc(t)}</span></button>`).join('')}</div>`
+      : q.type === 'text' ? `<input data-t placeholder="พิมพ์คำตอบสั้น ๆ" maxlength="300" aria-label="คำตอบข้อ ${i + 1}">`
+      : `<div class="mrows">${q.lefts.map((l, j) => `<div class="mrow"><span>${esc(l)}</span><select data-m="${j}" aria-label="จับคู่กับ ${esc(l)}"><option value="-1">— เลือกคู่ —</option>${q.rights.map(r => `<option value="${r.v}">${esc(r.t)}</option>`).join('')}</select></div>`).join('')}</div>`}
+    </div>`).join('')}
+    <button type="button" class="big wide btnY" id="qSend" style="margin-top:6px">ส่งคำตอบ</button>`;
+  c.addEventListener('click', e => {
+    const o = e.target.closest('.opt'); if (!o) return;
+    const box = o.closest('.qbox'), i = Number(box.dataset.i);
+    ans[i] = Number(o.dataset.o); $$('.opt', box).forEach(x => x.classList.toggle('on', x === o));
+  });
+  c.addEventListener('input', e => {
+    const box = e.target.closest('.qbox'); if (!box) return; const i = Number(box.dataset.i);
+    if (e.target.matches('[data-t]')) ans[i] = e.target.value;
+  });
+  c.addEventListener('change', e => {
+    const box = e.target.closest('.qbox'); if (!box || !e.target.matches('[data-m]')) return;
+    ans[Number(box.dataset.i)][Number(e.target.dataset.m)] = Number(e.target.value);
+  });
+  $('#qSend', c).addEventListener('click', e => {
+    const miss = qz.questions.findIndex((q, i) => q.type === 'choice' ? ans[i] < 0 : q.type === 'text' ? !String(ans[i]).trim() : ans[i].some(v => v < 0));
+    if (miss >= 0) { toast('ยังตอบไม่ครบ ข้อ ' + (miss + 1)); $(`.qbox[data-i="${miss}"]`, c).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    busyBtn(e.target, async () => {
+      const r = await api('submitBoothQuiz', S.token, boothId, ans);
+      if (r.progress) Object.assign(H, r.progress);
+      c.innerHTML = `<div class="qres ${r.passed ? 'ok' : 'bad'}">
+        ${r.passed ? '<div class="okmark"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-16"/></svg></div>' : '<div class="qbig">😅</div>'}
+        <h2>${r.passed ? 'ตอบคำถามผ่านแล้ว!' : 'ยังไม่ผ่าน ลองอีกครั้งนะ'}</h2>
+        <div class="qscore"><b>${r.score}</b>/${r.total}</div><p class="mut">ต้องถูกอย่างน้อย ${r.minCorrect} ข้อ</p>
+        ${r.results ? `<div class="qdots">${r.results.map((ok, i) => `<span class="${ok ? 'ok' : 'bad'}">${i + 1} ${ok ? '✓' : '✗'}</span>`).join('')}</div>` : ''}
+        <p>${r.passed ? 'ไปให้เจ้าหน้าที่บูทสแกน QR ได้เลย' + (qzPhotoLeft(boothId) ? ' (อย่าลืมถ่ายรูปและอัปโหลดด้วย)' : '') : r.results ? 'ข้อที่มี ✗ ยังไม่ถูก ลองทบทวนแล้วตอบใหม่ได้' : 'ลองทบทวนแล้วตอบใหม่ได้'}</p>
+        <div class="row" style="justify-content:center">${r.passed ? '' : '<button type="button" class="btnY" id="qAgain">ตอบใหม่</button>'}${r.canViewAnswers !== false && H.viewAnswers !== false ? '<button type="button" class="btn2" id="qView">ดูคำตอบที่ส่ง</button>' : ''}<button type="button" class="btn2" data-close>ปิด</button></div></div>`;
+      if (r.passed) confetti(160);
+      const again = $('#qAgain', c); if (again) again.addEventListener('click', () => { m.remove(); openQuiz(boothId); });
+      const qv = $('#qView', c); if (qv) qv.addEventListener('click', () => showAnswers('', boothId));
+      m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('[data-close]')) renderStudent(); });
+    });
+  });
+}
+const qzPhotoLeft = id => { const b = H && H.booths.find(x => x.boothId === id); return b && b.requirePhoto && !b.hasPhoto; };
+async function showAnswers(sid, boothId) {
+  const m = modal(LOADING), c = $('.card', m); c.classList.add('wide');
+  let d; try { d = await api('viewAnswers', S.token, sid || '', boothId); } catch (e) { c.innerHTML = `<div class="msg bad">${esc(e.message)}</div><button type="button" class="btn2" data-close>ปิด</button>`; return; }
+  if (!d) { c.innerHTML = '<p>ยังไม่ได้ส่งคำตอบ</p><button type="button" class="btn2" data-close>ปิด</button>'; return; }
+  c.innerHTML = `<div class="row"><h2 class="sp" style="margin:0">📄 คำตอบที่ส่ง · ${esc(d.boothName)}</h2><button type="button" class="btn2" data-close>ปิด</button></div>
+    <div class="row" style="margin:10px 0"><span class="pill ${d.passed ? 'p-ok' : 'p-warn'}">${d.passed ? 'ผ่าน' : 'ยังไม่ผ่าน'} · ถูก ${d.score}/${d.total}</span><span class="small mut">ส่งเมื่อ ${esc(new Date(d.at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }))}</span></div>
+    ${d.reveal ? '' : '<p class="small mut">เฉลยจะแสดงเมื่อตอบผ่านแล้ว</p>'}
+    ${d.items.map((it, i) => `<div class="qbox ${it.ok ? 'is-ok' : 'is-bad'}"><div class="qtitle"><span class="qnum">${it.ok ? '✓' : '✗'}</span><span>${i + 1}. ${esc(it.q)}</span></div>
+      ${it.t === 'match' ? `<div class="mrows">${it.rows.map(r => `<div class="mrow"><span>${esc(r.l)}</span><span><b>${esc(r.g)}</b> ${r.ok ? '✓' : '✗'}${r.e && !r.ok ? `<br><small class="mut">เฉลย: ${esc(r.e)}</small>` : ''}</span></div>`).join('')}</div>`
+      : `<div>คำตอบ: <b>${esc(it.g)}</b></div>${it.e && !it.ok ? `<div class="small mut">เฉลย: ${esc(it.e)}</div>` : ''}`}</div>`).join('')}`;
+}
+
 /* ============ เจ้าหน้าที่บูท ============ */
 async function staffView(root, standalone) {
   root.innerHTML = LOADING;
@@ -1335,7 +1558,8 @@ async function staffView(root, standalone) {
     <div class="card" style="margin-top:14px"><div class="row"><h3 class="sp" style="margin:0">ผ่านบูทนี้แล้ว <span id="sbTotal" class="pill p-blue">-</span></h3><button type="button" class="btn2" id="sbRef">รีเฟรช</button></div><ul class="list" id="sbRecent"></ul></div>`;
   const showReq = () => {
     const b = booths.find(x => x.boothId === boothId);
-    $('#sbReq', root).innerHTML = b && b.requirePhoto ? '<span class="pill p-warn">บูทนี้ต้องมีรูป</span> นักเรียนต้องอัปโหลดรูปในแอปก่อนสแกน' : '<span class="pill p-blue">บูทนี้ไม่ต้องมีรูป</span>';
+    const need = b ? [b.requirePhoto && 'อัปโหลดรูป', b.requireQuiz && 'ตอบคำถามให้ผ่าน'].filter(Boolean) : [];
+    $('#sbReq', root).innerHTML = need.length ? taskPills(b) + ' <span class="small">นักเรียนต้อง' + need.join(' + ') + 'ในแอปก่อนสแกน</span>' : '<span class="pill p-blue">สแกนแล้วยืนยันผ่านได้ทันที</span>';
   };
   const loadStats = () => api('staffStats', S.token, boothId).then(s => {
     $('#sbTotal', root).textContent = s.total + ' คน';
@@ -1354,6 +1578,8 @@ async function staffView(root, standalone) {
         <div class="row"><div class="sp"><h2 style="margin:0">${esc(r.student.name)}</h2><div class="mut">${esc(cls(r.student))} · รหัส ${esc(r.student.studentId)}</div></div>
         <span class="pill p-blue">ผ่านแล้ว ${r.passedCount}/${r.required}</span></div>
         <div class="msg ${r.status === 'ready' ? 'ok' : r.status === 'done' ? 'warn' : 'bad'}">${esc(r.message)}</div>
+        ${r.booth.requireQuiz || r.answered ? `<div class="row" style="margin-bottom:10px">${r.booth.requireQuiz ? `<span class="pill ${r.quizPassed ? 'p-ok' : 'p-warn'}">📝 คำถาม: ${r.answered ? (r.quizPassed ? 'ผ่าน ' : 'ยังไม่ผ่าน ') + r.quizScore + '/' + r.quizTotal : 'ยังไม่ได้ตอบ'}</span>` : ''}
+          ${r.answered ? '<button type="button" class="btn2" id="sbAns">ดูคำตอบของนักเรียน</button>' : ''}</div>` : ''}
         <div id="sbPhoto"></div>
         ${r.status === 'ready' ? '<button type="button" class="wide big" id="sbOk">ยืนยันผ่านบูท</button>' : ''}
       </div>`;
@@ -1364,6 +1590,7 @@ async function staffView(root, standalone) {
           if (ph) ph.innerHTML = u ? `<div class="small mut">รูปที่นักเรียนอัปโหลด ตรวจว่าเป็นคนเดียวกัน</div><img class="thumb" src="${u}" alt="รูปนักเรียน" style="margin:6px 0 10px">` : '';
         }).catch(() => {});
       }
+      const an = $('#sbAns', out); if (an) an.addEventListener('click', () => showAnswers(r.student.studentId, boothId));
       const ok = $('#sbOk', out);
       if (ok) ok.addEventListener('click', () => busyBtn(ok, async () => {
         const p = await api('staffPass', S.token, r.student.studentId, boothId);
@@ -1451,7 +1678,8 @@ async function boothInfo(p) {
   p.innerHTML = `
     <div class="card"><div class="small mut">บูท ${esc(b.boothId)}</div><h2 style="margin:0 0 6px">${esc(b.name)}</h2>
       ${b.location ? `<p><span class="mut">ตำแหน่ง:</span> ${esc(b.location)}</p>` : ''}${b.description ? `<p class="mut">${esc(b.description)}</p>` : ''}
-      <div class="row">${b.requirePhoto ? '<span class="pill p-warn">ต้องมีรูป</span>' : '<span class="pill p-blue">ไม่ต้องมีรูป</span>'}${b.mandatory ? '<span class="pill p-bad">บูทบังคับ</span>' : ''}<span class="pill p-blue">เปิดให้ ${esc(gl)}</span></div></div>
+      <div class="row">${taskPills(b) || '<span class="pill p-gray">สแกนแล้วผ่านทันที</span>'}${b.mandatory ? '<span class="pill p-bad">บูทบังคับ</span>' : ''}<span class="pill p-blue">เปิดให้ ${esc(gl)}</span></div>
+      <button type="button" class="btnY" id="biTask" style="margin-top:12px">✏️ ตั้งเงื่อนไขการผ่าน / คำถาม</button></div>
     <div class="kpis">
       <div class="kpi"><b>${d.total.toLocaleString('th-TH')}</b><span>ผ่านบูทนี้แล้ว (คน)</span></div>
       ${b.requirePhoto ? `<div class="kpi"><b>${d.waitingCount.toLocaleString('th-TH')}</b><span>อัปโหลดรูปแล้ว รอสแกน</span></div>` : ''}
@@ -1461,6 +1689,16 @@ async function boothInfo(p) {
     <div class="card"><div class="row"><h3 class="sp">ผ่านล่าสุด</h3><button type="button" class="btn2" id="biRef">รีเฟรช</button></div><ul class="list">${d.recent.map(row).join('') || '<li class="mut">ยังไม่มี</li>'}</ul>
       ${d.total > 30 ? '<p class="small mut">แสดง 30 คนล่าสุด</p>' : ''}</div>`;
   $('#biRef').addEventListener('click', () => boothInfo(p));
+  $('#biTask').addEventListener('click', () => {
+    const m = modal(`<div class="row"><h2 class="sp" style="margin:0">เงื่อนไขการผ่าน · ${esc(b.name)}</h2><button type="button" class="btn2" data-close>ปิด</button></div>
+      <div id="tk">${taskEditorHTML(b, d.globalView)}</div><div class="row" style="margin-top:14px"><button type="button" id="tkSave">บันทึก</button><button type="button" class="btn2" data-close>ยกเลิก</button></div>`);
+    $('.card', m).classList.add('wide');
+    bindTaskEditor($('#tk', m));
+    $('#tkSave', m).addEventListener('click', e => busyBtn(e.target, async () => {
+      await api('staffSaveBoothTask', S.token, b.boothId, readTask($('#tk', m)));
+      m.remove(); toast('บันทึกแล้ว'); boothInfo(p);
+    }));
+  });
 }
 
 /* ============ แอดมิน ============ */
@@ -1679,8 +1917,8 @@ async function studentDetail(sid) {
   const draw = d => {
     c.innerHTML = `<div class="row"><h2 class="sp" style="margin:0">${esc(d.student.name)}</h2><button type="button" class="btn2" id="dEdit">แก้ไข</button><button type="button" class="btn2" data-close>ปิด</button></div>
       <p class="mut">${esc(cls(d.student))} · รหัส ${esc(d.student.studentId)} · ผ่าน ${d.passedCount}/${d.required}${d.mandatoryLeft ? ' · เหลือบูทบังคับ ' + d.mandatoryLeft : ''} ${d.done ? '<span class="pill p-ok">ครบเกณฑ์</span>' : ''}</p>
-      <ul class="list">${d.booths.map(b => `<li><span><b>${esc(b.name)}</b><br><span class="small">${b.passed ? '<span class="pill p-ok">ผ่าน ' + esc(tm(b.passedAt)) + '</span>' : '<span class="pill p-warn">ยังไม่ผ่าน</span>'} ${b.hasPhoto ? '<span class="pill p-blue">มีรูป</span>' : ''}</span></span>
-        <span class="row">${b.hasPhoto ? `<button type="button" class="btn2" data-ph="${esc(b.boothId)}">รูป</button>` : ''}${b.passed ? `<button type="button" class="btnR" data-rm="${esc(b.boothId)}">ยกเลิกผ่าน</button>` : ''}</span></li>`).join('')}</ul>
+      <ul class="list">${d.booths.map(b => `<li><span><b>${esc(b.name)}</b><br><span class="small">${b.passed ? '<span class="pill p-ok">ผ่าน ' + esc(tm(b.passedAt)) + '</span>' : '<span class="pill p-warn">ยังไม่ผ่าน</span>'} ${b.hasPhoto ? '<span class="pill p-blue">มีรูป</span>' : ''}${b.answered ? `<span class="pill ${b.quizPassed ? 'p-ok' : 'p-warn'}">คำถาม ${b.quizScore}/${b.quizTotal}</span>` : ''}</span></span>
+        <span class="row">${b.answered ? `<button type="button" class="btn2" data-an="${esc(b.boothId)}">คำตอบ</button>` : ''}${b.hasPhoto ? `<button type="button" class="btn2" data-ph="${esc(b.boothId)}">รูป</button>` : ''}${b.passed ? `<button type="button" class="btnR" data-rm="${esc(b.boothId)}">ยกเลิกผ่าน</button>` : ''}</span></li>`).join('')}</ul>
       <div id="dPh"></div>
       <button type="button" class="btn2 wide" id="dCert" style="margin-top:10px">ดูตัวอย่างเกียรติบัตรของนักเรียนคนนี้</button><div id="dCertOut" style="margin-top:10px"></div>`;
     $('#dEdit', c).addEventListener('click', () => studentForm(d.student, act => {
@@ -1692,6 +1930,7 @@ async function studentDetail(sid) {
       if (!twoStep(b)) return;
       busyBtn(b, async () => { draw(await api('adminRemovePass', S.token, sid, b.dataset.rm)); toast('ยกเลิกแล้ว'); });
     }));
+    $$('[data-an]', c).forEach(b => b.addEventListener('click', () => showAnswers(sid, b.dataset.an)));
     $$('[data-ph]', c).forEach(b => b.addEventListener('click', () => busyBtn(b, async () => {
       const u = await api('getBoothPhoto', S.token, sid, b.dataset.ph);
       $('#dPh', c).innerHTML = u ? `<img class="thumb" src="${u}" alt="รูปนักเรียน" style="margin-top:10px">` : '';
@@ -1709,7 +1948,7 @@ async function adBooths(p) {
   p.innerHTML = `<div class="row" style="margin-bottom:10px"><h2 class="sp" style="margin:0">บูทกิจกรรม (${c.booths.length})</h2><button type="button" id="bAdd">+ เพิ่มบูท</button></div>
   <div class="card scroll"><table class="stack"><thead><tr><th>รหัส</th><th>ชื่อบูท</th><th>ระดับชั้น</th><th>ตั้งค่า</th><th></th></tr></thead><tbody>
   ${c.booths.map(b => `<tr><td>${esc(b.boothId)}</td><td><b>${esc(b.name)}</b><br><span class="small mut">${esc(b.location)}</span></td><td>${esc(gtxt(b.grades))}</td>
-    <td>${b.active ? '<span class="pill p-ok">เปิด</span>' : '<span class="pill p-gray">ปิด</span>'} ${b.requirePhoto ? '<span class="pill p-warn">ต้องมีรูป</span>' : ''} ${b.mandatory ? '<span class="pill p-bad">บังคับ</span>' : ''}</td>
+    <td>${b.active ? '<span class="pill p-ok">เปิด</span>' : '<span class="pill p-gray">ปิด</span>'} ${taskPills(b)}${b.mandatory ? '<span class="pill p-bad">บังคับ</span>' : ''}</td>
     <td><button type="button" class="btn2" data-be="${esc(b.boothId)}">แก้ไข</button></td></tr>`).join('') || '<tr><td colspan="5" class="mut">ยังไม่มีบูท</td></tr>'}
   </tbody></table></div>`;
   $('#bAdd').addEventListener('click', () => boothForm(null, p));
@@ -1726,17 +1965,20 @@ function boothForm(b, p) {
     <label for="bfDesc">รายละเอียดกิจกรรม</label><textarea id="bfDesc">${esc(b.description)}</textarea>
     <label>เปิดให้ระดับชั้น (ไม่เลือก = ทุกชั้น)</label>
     <div class="row">${[1, 2, 3, 4, 5, 6].map(g => `<label class="chk" style="margin:0 8px 0 0"><input type="checkbox" class="bfG" value="${g}" ${gs.indexOf(g) >= 0 ? 'checked' : ''}>ม.${g}</label>`).join('')}</div>
-    <label class="chk"><input type="checkbox" id="bfPh" ${b.requirePhoto ? 'checked' : ''}>ต้องถ่ายรูปแนบก่อนผ่าน</label>
     <label class="chk"><input type="checkbox" id="bfMan" ${b.mandatory ? 'checked' : ''}>บูทบังคับ (ต้องผ่านจึงจะได้เกียรติบัตร)</label>
     <label class="chk"><input type="checkbox" id="bfAct" ${b.active ? 'checked' : ''}>เปิดใช้งาน</label>
+    <div id="bfTask">${taskEditorHTML(b, CFG && CFG.settings ? { photo: isOn(CFG.settings.studentViewPhoto), answers: isOn(CFG.settings.studentViewAnswers), key: isOn(CFG.settings.studentViewKey) } : null)}</div>
     <div class="row" style="margin-top:12px"><button type="submit">บันทึก</button><button type="button" class="btn2" data-close>ยกเลิก</button><span class="sp"></span>${isNew ? '' : '<button type="button" class="btnR" id="bfDel">ลบ</button>'}</div>
   </form>`);
+  $('.card', m).classList.add('wide');
+  bindTaskEditor($('#bfTask', m));
   $('#bf', m).addEventListener('submit', e => {
     e.preventDefault();
     busyBtn(e.submitter, async () => {
+      const t = readTask($('#bfTask', m));
       await api('adminSaveBooth', S.token, {
         boothId: $('#bfId', m).value, name: $('#bfName', m).value, location: $('#bfLoc', m).value, description: $('#bfDesc', m).value,
-        grades: $$('.bfG:checked', m).map(x => x.value).join(','), requirePhoto: $('#bfPh', m).checked, mandatory: $('#bfMan', m).checked, active: $('#bfAct', m).checked
+        grades: $$('.bfG:checked', m).map(x => x.value).join(','), requirePhoto: t.requirePhoto, requireQuiz: t.requireQuiz, quiz: t.quiz, mandatory: $('#bfMan', m).checked, active: $('#bfAct', m).checked
       }, isNew);
       m.remove(); toast('บันทึกแล้ว'); adBooths(p);
     });
@@ -1873,7 +2115,10 @@ async function adSettings(p) {
         ['studentClosedMsg', 'ข้อความเมื่อปิดการเข้าสู่ระบบ'],
         ['certOpen', 'เปิดให้ดาวน์โหลดเกียรติบัตร', 'sw', 'ปิดไว้ได้ถ้าต้องการให้รับพร้อมกันหลังจบงาน'],
         ['certClosedMsg', 'ข้อความเมื่อปิดเกียรติบัตร'],
-        ['showMapTab', 'แสดงแท็บ "แผนที่" ให้นักเรียน', 'sw']], st)}</div>
+        ['showMapTab', 'แสดงแท็บ "แผนที่" ให้นักเรียน', 'sw'],
+        ['studentViewPhoto', 'ให้นักเรียนดูรูปที่ส่งได้', 'sw', 'ปิด = ซ่อนปุ่ม "ดูรูปที่ส่ง" (เจ้าหน้าที่/แอดมินยังดูได้)'],
+        ['studentViewAnswers', 'ให้นักเรียนดูคำตอบที่ส่งได้', 'sw', 'ปิด = ซ่อนปุ่ม "ดูคำตอบที่ส่ง" (ยังเห็นคะแนนหลังส่งคำตอบ)'],
+        ['studentViewKey', 'แสดงเฉลยเมื่อนักเรียนตอบผ่านแล้ว', 'sw', 'ปิด = นักเรียนเห็นแค่คำตอบของตัวเองและถูก/ผิด ไม่เห็นเฉลย']], st)}</div>
     <div class="card"><h2>หน้าเข้าสู่ระบบ</h2>
       <label>รูปในกรอบ "Digital Event Passport"</label><div id="lgCtl">${imgCtl(st.loginImg, st.loginText !== 'false', st.loginShowImg !== 'false')}</div>
       <p class="small mut" style="margin:6px 0 0">ติ๊กได้ทั้ง 2 ช่อง = แสดงทั้งข้อความและรูป</p>
