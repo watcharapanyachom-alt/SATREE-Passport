@@ -19,6 +19,7 @@
       Object.keys(t.vars || {}).forEach(function (k) { r.style.setProperty(k, t.vars[k]); });
       r.setAttribute('data-theme', t.mode === 'dark' ? 'dark' : 'light');
       if (t.anim) r.classList.add('anim');
+      if (t.fx && t.fx !== 'off') r.classList.add('fx-' + t.fx);
     } catch (e) {}
   })();
   </script>
@@ -273,6 +274,53 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 .hide{display:none!important}
 
+/* ============ เอฟเฟกต์เคลื่อนไหว ============
+   fx-lite = เข้าฉาก ระลอกคลื่น ตราประทับ ตัวเลขนับขึ้น
+   fx-full = เพิ่มแสงตามนิ้ว/เมาส์ การ์ดเอียง 3 มิติ แสงวิ่งบนปุ่ม พลุฉลอง */
+:root:is(.fx-lite,.fx-full) .fx-in{animation:fxRise .6s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--i,0) * 55ms)}
+@keyframes fxRise{from{opacity:0;transform:translateY(16px) scale(.97)}}
+:root:is(.fx-lite,.fx-full) .tab.on,:root:is(.fx-lite,.fx-full) .bnav button.on,:root:is(.fx-lite,.fx-full) .seg button.on{animation:fxBub .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fxBub{from{transform:scale(.82)}}
+:root:is(.fx-lite,.fx-full) .stamp.done .seal{animation:fxStamp .7s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i,0) * 60ms + .3s)}
+@keyframes fxStamp{0%{opacity:0;transform:scale(2.4) rotate(-50deg)}60%{opacity:1}100%{transform:rotate(-12deg)}}
+button,.btn{overflow:hidden}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);transform:scale(0);animation:fxRip .6s ease-out forwards}
+.btn2 .ripple,.tab .ripple,.ghost .ripple,.preset .ripple,.bnav .ripple,.seg .ripple{background:radial-gradient(circle,rgba(var(--pri-rgb),.28),rgba(var(--pri-rgb),0) 70%)}
+@keyframes fxRip{to{transform:scale(1);opacity:0}}
+/* แสงตามนิ้ว/เมาส์บนกระจก */
+.fx-full :is(.card,.kpi,.stamp,.result,.scanbox,.passport,.hero)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .35s;
+  background:radial-gradient(360px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.4),rgba(255,255,255,0) 55%)}
+:root[data-theme=dark].fx-full :is(.card,.kpi,.stamp,.result,.scanbox)::after{background:radial-gradient(360px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.12),transparent 55%)}
+.fx-full :is(.card,.kpi,.stamp,.result,.scanbox,.passport,.hero).lit::after{opacity:1}
+/* การ์ด Passport เอียงตามนิ้ว */
+.fx-full :is(.passport,.hero){transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.9,.3,1)}
+.fx-full :is(.passport,.hero).tilting{transition:transform .08s linear}
+/* แสงวิ่งบนปุ่ม */
+.fx-full :is(button,.btn):not(.tab):not(.ghost)::before{content:"";position:absolute;top:-10%;bottom:-10%;left:-70%;width:45%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg)}
+.fx-full :is(button,.btn):not(.tab):not(.ghost):hover::before{animation:fxSweep .9s ease}
+.fx-full .big::before{animation:fxSweep 1.1s ease 1.2s,fxSweep 1.1s ease 5s infinite}
+@keyframes fxSweep{to{left:135%}}
+/* QR เต้นเป็นจังหวะ + แถบความคืบหน้าวาว */
+.fx-full .passport .qr::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid rgba(255,255,255,.75);pointer-events:none;animation:fxPulse 2.6s ease-out infinite}
+@keyframes fxPulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.14)}}
+.fx-full .meter i{position:relative;overflow:hidden}
+.fx-full .meter i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-100%);animation:fxShim 2.4s ease-in-out 1s infinite}
+@keyframes fxShim{to{transform:translateX(100%)}}
+.fx-full .hero .orb,.fx-full .passport .orb{animation:fxFloat 7s ease-in-out infinite alternate}
+@keyframes fxFloat{to{transform:translate(-18px,14px) scale(1.1)}}
+.fx-full .annc::before{animation:fxBlink 2s ease-in-out infinite}
+@keyframes fxBlink{50%{box-shadow:0 0 0 8px rgba(var(--pri-rgb),0)}}
+/* เครื่องหมายถูกเมื่อบันทึกสำเร็จ */
+.okmark{width:64px;height:64px;margin:0 0 8px}
+.okmark svg{width:100%;height:100%;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.okmark circle{stroke-dasharray:151;stroke-dashoffset:0;opacity:.35}
+:root:is(.fx-lite,.fx-full) .okmark circle{animation:fxDraw .6s ease-out both}
+:root:is(.fx-lite,.fx-full) .okmark path{stroke-dasharray:40;animation:fxDraw .45s ease-out .45s both}
+:root:is(.fx-lite,.fx-full) .okmark{animation:fxBub .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fxDraw{from{stroke-dashoffset:151}}
+.fxcanvas{position:fixed;inset:0;z-index:95;pointer-events:none;width:100%;height:100%}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- เกียรติบัตร (วาดที่ 1123×794 = A4 แนวนอน · ไม่ใช้ตัวแปรธีม) ---------- */
@@ -449,9 +497,108 @@ async function decodeQR(file) {
   return null;
 }
 
+/* ============ เอฟเฟกต์เคลื่อนไหว ============ */
+const reduceMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+const fxLevel = () => document.documentElement.classList.contains('fx-full') ? 2 : document.documentElement.classList.contains('fx-lite') ? 1 : 0;
+const FX_SEL = '.card,.kpi,.stamp,.passport,.hero,.result,.scanbox,.tabs,.msg,.savebar,.preset,.annc';
+function fxEnter(el, i) {
+  if (el.dataset.fxd || el.closest('.modal,#certStage,.hide')) return;
+  el.dataset.fxd = '1';
+  el.style.setProperty('--i', Math.min(i, 14));
+  el.classList.add('fx-in');
+  const done = e => { if (e.target !== el) return; el.classList.remove('fx-in'); el.removeEventListener('animationend', done); };
+  el.addEventListener('animationend', done);
+}
+function fxCount(el) {
+  if (el.dataset.fxd) return;
+  el.dataset.fxd = '1';
+  const txt = el.textContent, n = Number(txt.replace(/,/g, ''));
+  if (!isFinite(n) || n <= 0 || !/^[\d,]+$/.test(txt.trim())) return;
+  const t0 = performance.now(), dur = 900;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(n * e).toLocaleString('th-TH'); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function fxScan(node) {
+  if (!fxLevel() || node.nodeType !== 1) return;
+  let i = 0;
+  const list = node.matches(FX_SEL) ? [node] : [];
+  list.concat($$(FX_SEL, node)).forEach(el => fxEnter(el, i++));
+  $$('.meter i,.bar i', node).forEach(el => {
+    if (el.dataset.fxd) return; el.dataset.fxd = '1';
+    const w = el.style.width; el.style.width = '0';
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.width = w; }));
+  });
+  $$('.kpi b', node).forEach(fxCount);
+}
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(fxScan))).observe(document.body, { childList: true, subtree: true });
+// ระลอกคลื่นเมื่อกดปุ่ม
+document.addEventListener('pointerdown', e => {
+  if (!fxLevel()) return;
+  const b = e.target.closest('button,.btn,.preset');
+  if (!b || b.disabled) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
+  const s = document.createElement('span');
+  s.className = 'ripple';
+  s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(s);
+  setTimeout(() => s.remove(), 700);
+}, { passive: true });
+// แสงตามนิ้ว/เมาส์ + การ์ดเอียง
+let fxLit = null, fxTilt = null, fxRaf = 0, fxEv = null;
+document.addEventListener('pointermove', e => {
+  if (fxLevel() < 2) return;
+  fxEv = e;
+  if (fxRaf) return;
+  fxRaf = requestAnimationFrame(() => {
+    fxRaf = 0;
+    const ev = fxEv, el = ev.target.closest && ev.target.closest('.card,.kpi,.stamp,.result,.scanbox,.passport,.hero');
+    if (fxLit && fxLit !== el) fxLit.classList.remove('lit');
+    if (fxTilt && fxTilt !== el) { fxTilt.classList.remove('tilting'); fxTilt.style.removeProperty('--rx'); fxTilt.style.removeProperty('--ry'); fxTilt = null; }
+    fxLit = el;
+    if (!el || el.closest('.modal')) return;
+    const r = el.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+    el.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+    el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    el.classList.add('lit');
+    if (el.matches('.passport,.hero')) {
+      fxTilt = el; el.classList.add('tilting');
+      el.style.setProperty('--ry', ((x - .5) * 10).toFixed(2) + 'deg');
+      el.style.setProperty('--rx', ((.5 - y) * 8).toFixed(2) + 'deg');
+    }
+  });
+}, { passive: true });
+document.addEventListener('pointerleave', () => { if (fxLit) fxLit.classList.remove('lit'); if (fxTilt) { fxTilt.classList.remove('tilting'); fxTilt.style.removeProperty('--rx'); fxTilt.style.removeProperty('--ry'); } fxLit = fxTilt = null; });
+// พลุฉลอง (เฉพาะระดับเต็ม)
+function confetti(count) {
+  if (fxLevel() < 2) return;
+  const c = document.createElement('canvas'); c.className = 'fxcanvas';
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  c.width = W * dpr; c.height = H * dpr; document.body.appendChild(c);
+  const x = c.getContext('2d'); x.scale(dpr, dpr);
+  const cs = getComputedStyle(document.documentElement);
+  const cols = ['--acc', '--pri', '--b1', '--b2', '--b3'].map(v => cs.getPropertyValue(v).trim()).concat(['#ffffff']);
+  const ps = Array.from({ length: count || 140 }, (_, i) => {
+    const side = i % 2 ? 1 : -1, a = (side > 0 ? -2.1 : -1.04) + (Math.random() - .5) * .9, sp = 9 + Math.random() * 9;
+    return { x: side > 0 ? W + 10 : -10, y: H * .72, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8,
+      r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: cols[i % cols.length], round: Math.random() < .3 };
+  });
+  const t0 = performance.now();
+  (function frame(now) {
+    const t = now - t0;
+    x.clearRect(0, 0, W, H);
+    ps.forEach(p => {
+      p.vy += .32; p.vx *= .99; p.vy *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      x.save(); x.globalAlpha = Math.max(0, 1 - Math.max(0, t - 1700) / 900); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c;
+      if (p.round) { x.beginPath(); x.arc(0, 0, p.w / 2, 0, 7); x.fill(); } else x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2)) + 1);
+      x.restore();
+    });
+    if (t < 2600) requestAnimationFrame(frame); else c.remove();
+  })(t0);
+}
+
 /* ============ ธีม Liquid Glass (แอดมินปรับได้ที่แท็บ "ธีม") ============ */
 const THEME_DEF = { themeMode: 'light', themePrimary: '#1b3fb0', themeAccent: '#ffc928', themeBg1: '#6f9bff', themeBg2: '#ffd66b', themeBg3: '#b89cff',
-  glassBlur: '22', glassAlpha: '50', glassRadius: '22', bgAnimate: 'true', headerLogo: 'false', fontHead: 'Prompt', fontBody: 'Sarabun' };
+  glassBlur: '22', glassAlpha: '50', glassRadius: '22', bgAnimate: 'true', headerLogo: 'false', fontHead: 'Prompt', fontBody: 'Sarabun', fxLevel: 'full' };
 const FONTS_HEAD = ['Prompt', 'Kanit', 'Mitr', 'Chakra Petch', 'Noto Sans Thai', 'Anuphan'];
 const FONTS_BODY = ['Sarabun', 'Noto Sans Thai', 'IBM Plex Sans Thai', 'Anuphan', 'Bai Jamjuree'];
 const PRESETS = [
@@ -502,10 +649,13 @@ function applyTheme(t, persist) {
   Object.keys(vars).forEach(k => r.style.setProperty(k, vars[k]));
   const mode = t.themeMode === 'auto' ? (mq && mq.matches ? 'dark' : 'light') : (t.themeMode === 'dark' ? 'dark' : 'light');
   r.setAttribute('data-theme', mode);
-  r.classList.toggle('anim', isOn(t.bgAnimate));
+  const reduce = reduceMQ && reduceMQ.matches;
+  r.classList.toggle('anim', isOn(t.bgAnimate) && !reduce);
+  const fx = reduce ? 'off' : (['full', 'lite', 'off'].indexOf(t.fxLevel) >= 0 ? t.fxLevel : 'full');
+  r.classList.toggle('fx-full', fx === 'full'); r.classList.toggle('fx-lite', fx === 'lite');
   loadFont(t.fontHead); loadFont(t.fontBody);
   const meta = $('meta[name=theme-color]'); if (meta) meta.content = mode === 'dark' ? '#060a1c' : vars['--pri'];
-  if (persist) store.set('satree_themecss', JSON.stringify({ vars: vars, mode: mode, anim: isOn(t.bgAnimate) }));
+  if (persist) store.set('satree_themecss', JSON.stringify({ vars: vars, mode: mode, anim: isOn(t.bgAnimate), fx: fx }));
   CUR_THEME = t;
   paintAssets();
 }
@@ -687,6 +837,7 @@ function stPassport(p) {
     </ol>
     <button type="button" class="btn2 wide" id="btnRef" style="margin-top:12px">อัปเดตสถานะ</button>
   </div>`;
+  if (H.done && !store.get('satree_cel_' + st.studentId)) { store.set('satree_cel_' + st.studentId, '1'); setTimeout(() => confetti(200), 500); }
   try { new QRCode($('#myQR'), { text: 'SATREE|' + st.studentId, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M }); }
   catch (e) { $('#myQR').textContent = st.studentId; }
   $('#btnRef').addEventListener('click', e => busyBtn(e.target, async () => { H = await api('getStudentHome', S.token); renderStudent(); toast('อัปเดตแล้ว'); }));
@@ -805,6 +956,7 @@ async function showCert(d, out) {
     <button type="button" class="btn2" id="cOpen">เปิด PDF</button>
     <a class="btn btn2" id="cImg" href="${img}" download="${esc(fname)}.jpg">บันทึกเป็นรูป</a></div>
     <p class="small mut" style="margin-top:8px">ถ้ากดดาวน์โหลดแล้วไม่มีอะไรเกิดขึ้น ให้กดค้างที่รูปเกียรติบัตรแล้วเลือก "บันทึกรูปภาพ"</p>`;
+  if (S.role === 'student') confetti(160);
   $('#cPdf').addEventListener('click', () => { try { pdf.save(fname + '.pdf'); } catch (e) { toast('ดาวน์โหลดไม่ได้ ลองกด "เปิด PDF" แทน'); } });
   $('#cOpen').addEventListener('click', () => { const w = window.open(pdf.output('bloburl'), '_blank'); if (!w) toast('เบราว์เซอร์บล็อกการเปิดหน้าต่างใหม่'); });
 }
@@ -866,8 +1018,9 @@ async function staffView(root, standalone) {
       const ok = $('#sbOk', out);
       if (ok) ok.addEventListener('click', () => busyBtn(ok, async () => {
         const p = await api('staffPass', S.token, r.student.studentId, boothId);
-        out.innerHTML = `<div class="result done"><h2 style="margin:0">บันทึกแล้ว ✓</h2><p>${esc(p.student.name)} ผ่าน ${esc(p.booth.name)}</p>
+        out.innerHTML = `<div class="result done"><div class="okmark"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-16"/></svg></div><h2 style="margin:0">บันทึกแล้ว</h2><p>${esc(p.student.name)} ผ่าน ${esc(p.booth.name)}</p>
           <div class="msg ok">ความคืบหน้า ${p.passedCount}/${p.required} บูท${p.done ? ' · ครบเกณฑ์ รับเกียรติบัตรได้แล้ว' : ''}</div></div>`;
+        confetti(p.done ? 180 : 70);
         loadStats();
       }));
     } catch (e) { out.innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; }
@@ -1348,6 +1501,11 @@ async function adTheme(p) {
       <div class="secttl">สีพื้นหลังของเหลว</div>
       <div class="colors">${color('themeBg1', 'จุดสี 1')}${color('themeBg2', 'จุดสี 2')}${color('themeBg3', 'จุดสี 3')}</div>
       ${sw('bgAnimate', 'พื้นหลังเคลื่อนไหวช้า ๆ', 'ปิดได้ถ้ามือถือรุ่นเก่าช้า')}
+      <div class="secttl">เอฟเฟกต์เคลื่อนไหว</div>
+      <input type="hidden" data-k="fxLevel" id="thFx" value="${esc(t.fxLevel)}">
+      <div class="seg" role="group" aria-label="เอฟเฟกต์">${[['full', 'เต็ม'], ['lite', 'เบา'], ['off', 'ปิด']].map(m => `<button type="button" data-fx="${m[0]}" class="${t.fxLevel === m[0] ? 'on' : ''}">${m[1]}</button>`).join('')}</div>
+      <p class="small mut" style="margin:8px 0 0"><b>เต็ม</b>: การ์ดลอยเข้า ระลอกคลื่นเมื่อกด แสงตามนิ้ว การ์ด Passport เอียง 3 มิติ แสงวิ่งบนปุ่ม พลุฉลองเมื่อผ่านบูท/ครบเกณฑ์ · <b>เบา</b>: เฉพาะการ์ดลอยเข้า ระลอกคลื่น และตราประทับ · <b>ปิด</b>: นิ่งทั้งหมด (ระบบปิดให้อัตโนมัติถ้าเครื่องตั้งค่า "ลดการเคลื่อนไหว")</p>
+      <button type="button" class="btn2" id="thFxTry" style="margin-top:10px">▶ ทดลองเอฟเฟกต์</button>
     </div></div>
     <div>
     <div class="card"><h2>กระจก</h2>
@@ -1390,12 +1548,20 @@ async function adTheme(p) {
       if (i.type === 'checkbox') i.checked = isOn(o[k]); else i.value = o[k];
     });
     $$('[data-mode]', f).forEach(b => b.classList.toggle('on', b.dataset.mode === $('#thMode').value));
+    $$('[data-fx]', f).forEach(b => b.classList.toggle('on', b.dataset.fx === $('#thFx').value));
     preview();
   };
   f.addEventListener('input', preview);
   f.addEventListener('change', preview);
   $$('[data-pre]', f).forEach(b => b.addEventListener('click', () => setVals(PRESETS[b.dataset.pre][1])));
   $$('[data-mode]', f).forEach(b => b.addEventListener('click', () => setVals({ themeMode: b.dataset.mode })));
+  $$('[data-fx]', f).forEach(b => b.addEventListener('click', () => setVals({ fxLevel: b.dataset.fx })));
+  $('#thFxTry').addEventListener('click', () => {
+    if (!fxLevel()) return toast('ตอนนี้ตั้งเป็น "ปิด" อยู่');
+    $$('[data-fxd]', p).forEach(el => { delete el.dataset.fxd; el.classList.remove('fx-in'); });
+    void p.offsetWidth; fxScan(p); confetti(160);
+    if (fxLevel() < 2) toast('ระดับ "เบา" ไม่มีพลุฉลอง');
+  });
   $('#thUndo').addEventListener('click', () => setVals(Object.assign({}, THEME_DEF, THEME)));
   $('#thReset').addEventListener('click', () => setVals(THEME_DEF));
   f.addEventListener('submit', e => {
