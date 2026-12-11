@@ -333,11 +333,11 @@ button,.btn{overflow:hidden}
 .lp-school{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);text-align:left;margin-bottom:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 .lp-school img{width:40px;height:40px;object-fit:contain;border-radius:50%;background:#fff;padding:3px}
 .lp-school b{display:block;font:600 15px/1.2 var(--fh),Prompt}.lp-school span{font-size:12px;opacity:.85}
-.lp-title{font:800 clamp(34px,9vw,64px)/1.08 var(--fh),Prompt,sans-serif;margin:4px 0 2px;letter-spacing:-.01em;color:#fff;filter:drop-shadow(0 4px 14px rgba(0,0,0,.25))}
+.lp-title{font:800 clamp(24px,8.4vw,64px)/1.08 var(--fh),Prompt,sans-serif;margin:4px 0 2px;white-space:nowrap;letter-spacing:-.01em;color:#fff;filter:drop-shadow(0 4px 14px rgba(0,0,0,.25))}
 .lp-title .w{display:inline-block;margin:0 .1em;color:#fff}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .lp-title .w{background:linear-gradient(100deg,#fff 0%,#fff 38%,var(--acc) 50%,#fff 62%,#fff 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}}
-.lp-title2{font:800 italic clamp(26px,7vw,48px)/1.05 var(--fh),Prompt,sans-serif;color:var(--acc);text-shadow:0 2px 0 rgba(0,0,0,.15),0 0 26px rgba(var(--acc-rgb),.55);margin-bottom:12px}
+.lp-title2{font:800 italic clamp(22px,7vw,48px)/1.05 var(--fh),Prompt,sans-serif;white-space:nowrap;padding:0 .1em;color:var(--acc);text-shadow:0 2px 0 rgba(0,0,0,.15),0 0 26px rgba(var(--acc-rgb),.55);margin-bottom:12px}
 .lp-slogan{display:inline-block;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--pri);font:700 clamp(14px,3.6vw,18px) var(--fh),Prompt;box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
 .lp-tag{font:600 clamp(15px,4vw,19px)/1.5 var(--fh),Prompt;margin:12px auto 0;max-width:30em;opacity:.95}
 .lp-date{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:10px 20px;border-radius:18px;font:700 clamp(18px,5vw,24px) var(--fh),Prompt;
@@ -999,6 +999,15 @@ function renderLanding(root, d, opt) {
   $$('.lp-go', root).concat([$('button', float)]).forEach(b => b.addEventListener('click', () => { lpStop(); (opt.onGo || showLogin)(); window.scrollTo(0, 0); }));
   const see = $('.lp-see', root); if (see) see.addEventListener('click', () => $('#lpZones', root).scrollIntoView({ behavior: 'smooth', block: 'start' }));
   $$('[data-lz]', root).forEach(b => b.addEventListener('click', () => { const z = $('#lpz' + b.dataset.lz, root); z.classList.add('seen'); z.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  // ชื่องานอยู่บรรทัดเดียว: ย่อตัวอักษรให้พอดีความกว้างจอ
+  const fit = () => $$('.lp-title,.lp-title2', root).forEach(el => {
+    el.style.fontSize = '';
+    if (el.scrollWidth > el.clientWidth + 1) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * el.clientWidth / el.scrollWidth * .97).toFixed(1) + 'px';
+  });
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  window.removeEventListener('resize', window.__lpFit || (() => {}));
+  window.__lpFit = fit; window.addEventListener('resize', fit, { passive: true });
   // นับถอยหลัง
   const cd = $('#lpCount', root), when = d.eventDate ? new Date(d.eventDate) : null;
   if (cd && when && !isNaN(when)) {
