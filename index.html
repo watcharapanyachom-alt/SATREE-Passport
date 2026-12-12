@@ -895,6 +895,35 @@ async function compress(file, max, type, q) {
   x.drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL(type, q || 0.85);
 }
+/* รูปที่นักเรียนส่ง: เก็บรูปย่อไว้ในเครื่องของนักเรียนเอง กดดูซ้ำขึ้นทันที (ล้างเมื่อออกจากระบบ) */
+const PH_PREFIX = 'satree_ph_';
+const phKey = (sid, bid) => PH_PREFIX + sid + '_' + bid;
+function photoKeep(sid, bid, url) {
+  if (!url) return;
+  try { localStorage.setItem(phKey(sid, bid), url); }
+  catch (e) { // เต็ม: ลบรูปของคนอื่นที่เคยใช้เครื่องนี้ แล้วลองอีกครั้ง
+    try {
+      Object.keys(localStorage).filter(k => k.indexOf(PH_PREFIX) === 0 && k.indexOf(PH_PREFIX + sid + '_') !== 0).forEach(k => localStorage.removeItem(k));
+      localStorage.setItem(phKey(sid, bid), url);
+    } catch (e2) {}
+  }
+}
+function photoClearAll() {
+  try { Object.keys(localStorage).filter(k => k.indexOf(PH_PREFIX) === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+}
+async function myPhoto(bid) {
+  const sid = H.student.studentId, have = store.get(phKey(sid, bid));
+  if (have) return have;
+  const u = await api('getBoothPhoto', S.token, '', bid);
+  photoKeep(sid, bid, u);
+  return u;
+}
+/* คำถามของทุกบูทที่ยังต้องตอบ โหลดล่วงหน้าครั้งเดียวตอนเปิดแท็บ "บูท" */
+let QZ = null, QZP = null;
+function prefetchQuizzes() {
+  if (QZ || QZP || !H || !H.booths.some(b => b.requireQuiz && !b.passed && !b.quizPassed)) return;
+  QZP = api('getMyQuizzes', S.token).then(m => { QZ = m || {}; }).catch(() => {}).finally(() => { QZP = null; });
+}
 async function decodeQR(file) {
   const img = await loadImg(file);
   const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
@@ -1099,6 +1128,7 @@ function doLogout(silent) {
   if (camStop) camStop();
   if (CUR_THEME !== THEME) applyTheme(THEME);
   S.token = null; S.role = null; S.info = null; store.set('satree_token', null);
+  QZ = null; photoClearAll();
   $('#btnLogout').classList.add('hide');
   $('#scName').textContent = PUB.schoolName || 'Digital Event Passport';
   showLogin();
@@ -1377,7 +1407,7 @@ const ICON = {
   cert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/></svg>'
 };
 async function studentView() {
-  app.innerHTML = LOADING;
+  app.innerHTML = LOADING; QZ = null;
   try { H = await api('getStudentHome', S.token); } catch (e) { app.innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; return; }
   renderStudent();
 }
@@ -1529,14 +1559,17 @@ function stBooths(p) {
     busyBtn(null, async () => {
       lab.style.opacity = .5; lab.firstChild.textContent = 'กำลังอัปโหลด…';
       const data = await compress(f, 1280, 'image/jpeg', 0.82);
-      const r = await api('uploadBoothPhoto', S.token, inp.dataset.up, data);
+      const thumb = await compress(f, 800, 'image/jpeg', 0.72);
+      const r = await api('uploadBoothPhoto', S.token, inp.dataset.up, data, thumb);
+      photoKeep(H.student.studentId, inp.dataset.up, thumb);
       Object.assign(H, r); toast('อัปโหลดรูปแล้ว'); renderStudent();
     }).finally(() => { lab.style.opacity = 1; });
   }));
   $$('[data-quiz]', p).forEach(b => b.addEventListener('click', () => openQuiz(b.dataset.quiz)));
+  prefetchQuizzes();
   $$('[data-ans]', p).forEach(b => b.addEventListener('click', () => showAnswers('', b.dataset.ans)));
   $$('[data-view]', p).forEach(b => b.addEventListener('click', () => busyBtn(b, async () => {
-    const u = await api('getBoothPhoto', S.token, '', b.dataset.view);
+    const u = await myPhoto(b.dataset.view);
     modal(u ? `<img class="thumb" style="max-height:70vh;object-fit:contain" src="${u}" alt="รูปที่อัปโหลด"><button type="button" class="wide btn2" data-close style="margin-top:10px">ปิด</button>` : 'ไม่พบรูป <button type="button" data-close>ปิด</button>');
   })));
 }
@@ -1726,7 +1759,9 @@ function taskPills(b) {
 /* ============ คำถามประจำบูท: นักเรียนตอบ / ดูคำตอบ ============ */
 async function openQuiz(boothId) {
   const m = modal(LOADING), c = $('.card', m); c.classList.add('wide');
-  let qz; try { qz = await api('getBoothQuiz', S.token, boothId); } catch (e) { c.innerHTML = `<div class="msg bad">${esc(e.message)}</div><button type="button" class="btn2" data-close>ปิด</button>`; return; }
+  if (QZP) await QZP;
+  let qz = QZ && QZ[boothId];
+  if (!qz) try { qz = await api('getBoothQuiz', S.token, boothId); if (QZ) QZ[boothId] = qz; } catch (e) { c.innerHTML = `<div class="msg bad">${esc(e.message)}</div><button type="button" class="btn2" data-close>ปิด</button>`; return; }
   const ans = qz.questions.map(q => q.type === 'match' ? q.lefts.map(() => -1) : q.type === 'choice' ? -1 : '');
   c.innerHTML = `<div class="row"><h2 class="sp" style="margin:0">📝 ${esc(qz.name)}</h2><button type="button" class="btn2" data-close>ปิด</button></div>
     <p class="small mut" style="margin:8px 0 14px">ตอบถูกอย่างน้อย <b>${qz.minCorrect}</b> จาก ${qz.questions.length} ข้อจึงผ่าน · ถ้าไม่ผ่านตอบใหม่ได้</p>
@@ -1755,6 +1790,7 @@ async function openQuiz(boothId) {
     busyBtn(e.target, async () => {
       const r = await api('submitBoothQuiz', S.token, boothId, ans);
       if (r.progress) Object.assign(H, r.progress);
+      if (r.passed && QZ) delete QZ[boothId];
       c.innerHTML = `<div class="qres ${r.passed ? 'ok' : 'bad'}">
         ${r.passed ? '<div class="okmark"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-16"/></svg></div>' : '<div class="qbig">😅</div>'}
         <h2>${r.passed ? 'ตอบคำถามผ่านแล้ว!' : 'ยังไม่ผ่าน ลองอีกครั้งนะ'}</h2>
