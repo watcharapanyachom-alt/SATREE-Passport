@@ -720,6 +720,9 @@ button,.btn{overflow:hidden}
 .rjmark{width:60px;height:60px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:700;color:#fff;background:#c62f48;animation:rjPop .45s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes rjPop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
 .rjnote{margin:0}
+.sppre{text-align:center;padding:10px 0 0}
+.sppid{font:700 30px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--info);margin:2px 0 4px}
+.sppre .loading.sk,.sppre .loading{padding:14px 0 6px}
 </style>
 
 </head>
@@ -1173,7 +1176,7 @@ function doLogout(silent) {
   if (camStop) camStop();
   if (CUR_THEME !== THEME) applyTheme(THEME);
   S.token = null; S.role = null; S.info = null; store.set('satree_token', null);
-  QZ = null; photoClearAll(); sfClear();
+  QZ = null; photoClearAll(); sfClear(); keepAlive(false);
   $('#btnLogout').classList.add('hide');
   $('#scName').textContent = PUB.schoolName || 'Digital Event Passport';
   showLogin();
@@ -1207,11 +1210,18 @@ function boot() {
 }
 setTimeout(boot, 0); // รอให้โค้ดทั้งหมดโหลดก่อน
 function setGuest(on) { document.documentElement.classList.toggle('guest', on); }
+/* กันระบบหลับระหว่างเปิดหน้าเจ้าหน้าที่/แอดมิน: เรียกเซิร์ฟเวอร์เบา ๆ ทุก 4 นาทีเมื่อหน้าจอเปิดอยู่ */
+let keepTimer = null;
+function keepAlive(on) {
+  if (keepTimer) { clearInterval(keepTimer); keepTimer = null; }
+  if (on) keepTimer = setInterval(() => { if (document.visibilityState === 'visible' && S.token) api('ping').catch(() => {}); }, 240000);
+}
 function route() {
   lpStop(); setGuest(false);
   $('#btnLogout').classList.remove('hide');
   const who = S.info && S.info.displayName ? ' · ' + S.info.displayName : '';
   $('#scName').textContent = S.role === 'admin' ? 'แอดมิน' + who : S.role === 'staff' ? 'เจ้าหน้าที่บูท' + who : (PUB.schoolName || 'Digital Event Passport');
+  keepAlive(S.role === 'staff' || S.role === 'admin');
   if (S.role === 'student') studentView();
   else if (S.role === 'admin') adminView();
   else staffHome();
@@ -1925,7 +1935,8 @@ async function staffView(root, standalone) {
   async function check(code) {
     const fromManual = document.activeElement === $('#sbId', root);
     out.innerHTML = '';
-    const m = modal('<div class="loading">กำลังตรวจสอบ…</div>'), c = $('.card', m);
+    const sidGuess = String(code || '').trim().replace(/^SATREE\|/, '');
+    const m = modal(`<div class="sppre"><div class="small mut">สแกนได้แล้ว · รหัส</div><div class="sppid">${esc(sidGuess)}</div><div class="loading">กำลังตรวจสอบ…</div></div>`), c = $('.card', m);
     m.classList.add('scanpop'); c.classList.add('scancard');
     const closeAll = () => { m.remove(); if (fromManual) { const i = $('#sbId', root); if (i) { i.value = ''; i.focus(); } } };
     m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) { e.stopPropagation(); closeAll(); } }, true);
@@ -1948,13 +1959,13 @@ async function staffView(root, standalone) {
           ${canReject ? '<button type="button" class="big wide spno" id="spNo">✕ ไม่ผ่าน</button>' : ''}
           ${r.status !== 'ready' ? '<button type="button" class="wide btn2" data-close>ปิด</button>' : ''}
         </div>`;
-      if (r.booth.requirePhoto && r.hasPhoto) {
-        api('getBoothPhoto', S.token, r.student.studentId, boothId).then(u => {
-          const ph = $('#spPhoto', c);
-          if (ph) ph.innerHTML = u ? `<div class="small mut">รูปที่นักเรียนอัปโหลด ตรวจว่าเป็นคนเดียวกัน · แตะเพื่อขยาย</div><img class="thumb spimg" src="${u}" alt="รูปนักเรียน">` : '';
-          const im = $('.spimg', c); if (im) im.addEventListener('click', () => im.classList.toggle('big'));
-        }).catch(() => { const ph = $('#spPhoto', c); if (ph) ph.innerHTML = ''; });
-      }
+      const putPhoto = u => {
+        const ph = $('#spPhoto', c); if (!ph) return;
+        ph.innerHTML = u ? `<div class="small mut">รูปที่นักเรียนอัปโหลด ตรวจว่าเป็นคนเดียวกัน · แตะเพื่อขยาย</div><img class="thumb spimg" src="${u}" alt="รูปนักเรียน">` : '';
+        const im = $('.spimg', c); if (im) im.addEventListener('click', () => im.classList.toggle('big'));
+      };
+      if (r.photo) putPhoto(r.photo);   // เซิร์ฟเวอร์ส่งรูปมาพร้อมผลตรวจแล้ว
+      else if (r.booth.requirePhoto && r.hasPhoto) api('getBoothPhoto', S.token, r.student.studentId, boothId).then(putPhoto).catch(() => putPhoto(''));
       const an = $('#spAns', c); if (an) an.addEventListener('click', () => showAnswers(r.student.studentId, boothId));
       const ok = $('#spOk', c);
       if (ok) ok.addEventListener('click', () => busyBtn(ok, async () => {
