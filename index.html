@@ -596,6 +596,88 @@ button,.btn{overflow:hidden}
 
 </head>
 <body>
+  <!-- ===== หน้าเปิดแอป: โลโก้ + ชื่อโรงเรียน + ชื่องาน แล้วม่านโค้งเลื่อนขึ้นเข้าแอป (แตะเพื่อข้าม) ===== -->
+  <style>
+  #splash{position:fixed;inset:0;z-index:10000;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #splash .sp-panel{position:absolute;left:-30%;right:-30%;top:0;height:100%;
+    background:radial-gradient(120% 80% at 50% 38%,var(--pri2,#3f6bff) 0%,var(--pri,#1b3fb0) 55%,#0b1a4f 130%);
+    border-radius:0 0 50% 50% / 0 0 0 0;will-change:transform}
+  #splash .sp-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:24px;text-align:center;color:#fff;will-change:transform,opacity}
+  #splash .sp-logo{width:116px;height:116px;border-radius:50%;background:#fff;display:grid;place-items:center;
+    box-shadow:0 14px 40px rgba(0,0,0,.28),0 0 0 6px rgba(255,255,255,.14);opacity:0;transform:scale(.6);
+    animation:spPop .8s cubic-bezier(.2,1.4,.4,1) .15s forwards}
+  #splash .sp-logo img{width:84%;height:84%;object-fit:contain}
+  #splash .sp-logo b{font:700 22px/1 Prompt,sans-serif;letter-spacing:.06em;color:var(--pri,#1b3fb0)}
+  #splash .sp-school{font:600 clamp(19px,5.4vw,26px)/1.3 Prompt,sans-serif;max-width:22em;margin-top:6px;
+    opacity:0;transform:translateY(14px);animation:spUp .7s ease-out .55s forwards}
+  #splash .sp-line{width:0;height:2px;border-radius:2px;background:var(--acc,#ffc928);animation:spLine .6s ease-out .9s forwards}
+  #splash .sp-event{font:500 clamp(12px,3.4vw,14px)/1.4 Prompt,sans-serif;letter-spacing:.32em;text-transform:uppercase;
+    padding-left:.32em;opacity:0;animation:spFade .8s ease-out 1.05s forwards}
+  #splash.out .sp-panel{animation:spLift .95s cubic-bezier(.76,0,.24,1) forwards}
+  #splash.out .sp-in{animation:spAway .6s cubic-bezier(.5,0,.75,0) forwards}
+  #splash.out{pointer-events:none}
+  @keyframes spPop{to{opacity:1;transform:none}}
+  @keyframes spUp{to{opacity:1;transform:none}}
+  @keyframes spFade{to{opacity:.88}}
+  @keyframes spLine{to{width:56px}}
+  @keyframes spLift{
+    0%{transform:none;border-radius:0 0 50% 50% / 0 0 0 0}
+    35%{border-radius:0 0 50% 50% / 0 0 26vh 26vh}
+    100%{transform:translateY(calc(-100% - 30vh));border-radius:0 0 50% 50% / 0 0 30vh 30vh}}
+  @keyframes spAway{to{opacity:0;transform:translateY(-12vh) scale(.94)}}
+  @media (prefers-reduced-motion:reduce){
+    #splash *{animation-duration:.01s!important;animation-delay:0s!important}
+    #splash.out{transition:opacity .4s;opacity:0}
+    #splash.out .sp-panel,#splash.out .sp-in{animation:none}
+  }
+  </style>
+  <div id="splash" role="img" aria-label="กำลังเปิดแอป">
+    <div class="sp-panel"></div>
+    <div class="sp-in">
+      <div class="sp-logo" id="spLogo"><b>SATREE</b></div>
+      <div class="sp-school" id="spSchool"></div>
+      <div class="sp-line"></div>
+      <div class="sp-event" id="spEvent">SATREE NEXT GEN</div>
+    </div>
+  </div>
+  <script>
+  /* ใช้โลโก้และชื่อที่จำไว้ในเครื่อง (ครั้งแรกที่เปิดจะเติมให้เมื่อโหลดข้อมูลจากระบบเสร็จ ถ้ายังไม่ปิดหน้าเปิด) */
+  window.satreeSplash = (function () {
+    var el = document.getElementById('splash'), done = false, t0 = Date.now(), HOLD = 2300;
+    function fill(o) {
+      if (!o || done) return;
+      if (o.logo) {
+        var box = document.getElementById('spLogo'), img = box.querySelector('img');
+        if (!img) { img = new Image(); img.alt = ''; box.innerHTML = ''; box.appendChild(img); }
+        if (img.getAttribute('src') !== o.logo) img.src = o.logo;
+      }
+      if (o.school) document.getElementById('spSchool').textContent = o.school;
+      if (o.event) document.getElementById('spEvent').textContent = o.event;
+    }
+    function close() {
+      if (done) return; done = true;
+      el.classList.add('out');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1000);
+    }
+    try {
+      var a = JSON.parse(localStorage.getItem('satree_assets') || 'null') || {};
+      var b = JSON.parse(localStorage.getItem('satree_brand') || 'null') || {};
+      var p = JSON.parse(localStorage.getItem('satree_pub') || 'null') || {};
+      fill({ logo: a.logo, school: b.school || (p.landing && p.landing.school) || '', event: b.event });
+    } catch (e) {}
+    el.addEventListener('click', close);
+    /* ปิดเองเมื่อครบเวลาและหน้าโหลดเสร็จแล้ว (ไม่เกิน 6 วินาที เผื่อเน็ตช้า) */
+    function tryClose() {
+      var wait = HOLD - (Date.now() - t0);
+      if (wait > 0) setTimeout(tryClose, wait); else close();
+    }
+    if (document.readyState === 'complete') tryClose(); else window.addEventListener('load', tryClose);
+    setTimeout(close, 6000);
+    return { fill: fill, close: close };
+  })();
+  </script>
+
   <div class="bgfx" aria-hidden="true">
     <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
     <div class="img" id="bgImg"></div><div class="veil"></div><div class="grain"></div>
@@ -918,6 +1000,7 @@ async function syncAssets(ver) {
   if (ver === ASSETS.ver && (ASSETS.logo || ASSETS.bg)) { paintAssets(); return; }
   const a = await api('getPublicAssets');
   ASSETS = a; store.set('satree_assets', JSON.stringify(a)); paintAssets();
+  if (window.satreeSplash) satreeSplash.fill({ logo: a.logo });
 }
 function renderAnnounce() {
   const t = PUB.announceText;
@@ -944,6 +1027,9 @@ function loadPublic() {
     store.set('satree_pub', JSON.stringify({ landingOn: i.landingOn, landing: i.landing, posters: i.posters, loginTitle: i.loginTitle, loginSubtitle: i.loginSubtitle, loginImg: i.loginImg, loginText: i.loginText, loginShowImg: i.loginShowImg, consentText: i.consentText, studentLoginOpen: i.studentLoginOpen, studentClosedMsg: i.studentClosedMsg }));
     if (startPending) { startPending = false; showStart(); }
     else if (!S.token && $('.lp', app) && lpWas !== JSON.stringify([i.landingOn, i.landing, i.posters])) showStart();
+    const brand = { school: i.schoolName || (i.landing && i.landing.school) || '', event: i.eventName || 'SATREE NEXT GEN' };
+    store.set('satree_brand', JSON.stringify(brand));
+    if (window.satreeSplash) satreeSplash.fill(brand);
     THEME = Object.assign({}, THEME_DEF, i.theme || {});
     if (!(S.role === 'admin' && adTab === 'theme')) applyTheme(THEME, true);
     syncAssets(i.assetVer).catch(() => {});
