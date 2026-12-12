@@ -1864,80 +1864,15 @@ async function staffView(root, standalone) {
       <form class="row" id="sbManual" style="margin-top:14px"><input id="sbId" inputmode="numeric" placeholder="หรือพิมพ์รหัสประจำตัว" style="flex:1"><button type="submit" class="btn2">ตรวจสอบ</button></form>
     </div>
     <div id="sbResult" style="margin-top:14px"></div>
-    <div class="card plist" style="margin-top:14px">
-      <div class="row"><h3 class="sp" style="margin:0">ผ่านบูทนี้แล้ว <span id="sbTotal" class="pill p-blue">-</span></h3>
-        <button type="button" class="btn2" id="sbXls">⬇ Excel</button><button type="button" class="btn2" id="sbRef">รีเฟรช</button></div>
-      <input id="sbQ" type="search" placeholder="ค้นหาชื่อหรือรหัส" aria-label="ค้นหาชื่อหรือรหัส" style="margin:10px 0 8px">
-      <div class="pchips" id="sbChips"></div>
-      <div id="sbRecent"></div>
-    </div>`;
+`;
   const showReq = () => {
     const b = booths.find(x => x.boothId === boothId);
     const need = b ? [b.requirePhoto && 'อัปโหลดรูป', b.requireQuiz && 'ตอบคำถามให้ผ่าน'].filter(Boolean) : [];
     $('#sbReq', root).innerHTML = need.length ? taskPills(b) + ' <span class="small">นักเรียนต้อง' + need.join(' + ') + 'ในแอปก่อนสแกน</span>' : '<span class="pill p-blue">สแกนแล้วยืนยันผ่านได้ทันที</span>';
   };
-  /* รายชื่อผู้ผ่าน: แยกตามชั้น เรียงตามห้องแล้วตามรหัส กดแถวเพื่อดูรูป/คำตอบ */
-  let PS = null, psGrade = 0, psOpen = '';
-  const numCmp = (a, b) => String(a).localeCompare(String(b), 'th', { numeric: true });
-  const drawPassed = () => {
-    if (!PS) return;
-    const q = $('#sbQ', root).value.trim().toLowerCase();
-    const list = PS.passed.filter(r => !q || r.studentId.toLowerCase().indexOf(q) >= 0 || r.name.toLowerCase().indexOf(q) >= 0);
-    const grades = [1, 2, 3, 4, 5, 6].filter(g => PS.gradeTotal[g] || list.some(r => r.grade === g));
-    if (list.some(r => !r.grade)) grades.push(0);
-    const cnt = g => list.filter(r => r.grade === g).length;
-    $('#sbChips', root).innerHTML = `<button type="button" class="pchip" data-pg="all" aria-pressed="${psGrade === 0}">ทั้งหมด <b>${list.length}</b></button>` +
-      grades.filter(g => g).map(g => `<button type="button" class="pchip g${g}" data-pg="${g}" aria-pressed="${psGrade === g}" ${cnt(g) ? '' : 'data-empty'}>ม.${g} <b>${cnt(g)}</b></button>`).join('');
-    const show = grades.filter(g => !psGrade || g === psGrade);
-    const html = show.map(g => {
-      const rs = list.filter(r => r.grade === g).sort((a, b) => numCmp(a.room, b.room) || numCmp(a.studentId, b.studentId));
-      if (!rs.length) return '';
-      const tot = PS.gradeTotal[g] || 0, pct = tot ? Math.min(100, Math.round(rs.length / tot * 100)) : 0;
-      return `<div class="pgh g${g}"><b>${g ? 'ม.' + g : 'ไม่ระบุชั้น'}</b><span class="small mut">${rs.length}${tot && !q ? ' / ' + tot : ''} คน</span>
-          ${tot && !q ? `<span class="pbar"><i style="width:${pct}%"></i></span><span class="small mut">${pct}%</span>` : ''}</div>` +
-        rs.map(r => `<div class="prow${psOpen === r.studentId ? ' open' : ''}" data-ps="${esc(r.studentId)}" role="button" tabindex="0" aria-expanded="${psOpen === r.studentId}">
-          <span class="pid">${esc(r.studentId)}</span><span class="pnm">${esc(r.name || '-')}</span>
-          <span class="pcl g${g}">${g ? 'ม.' + g + (r.room ? '/' + esc(r.room) : '') : '-'}</span><span class="ptm">${esc(tm(r.at))}</span></div>
-          ${psOpen === r.studentId ? `<div class="pdet">${PS.requirePhoto ? `<button type="button" class="btn2" data-psph="${esc(r.studentId)}">🖼 ดูรูป</button>` : ''}${PS.requireQuiz ? `<button type="button" class="btn2" data-psan="${esc(r.studentId)}">📄 ดูคำตอบ</button>` : ''}${!PS.requirePhoto && !PS.requireQuiz ? '<span class="small mut">บูทนี้ไม่มีรูปหรือคำตอบให้ดู</span>' : ''}<div class="pph" id="psPh"></div></div>` : ''}`).join('');
-    }).join('');
-    $('#sbRecent', root).innerHTML = html || `<p class="mut" style="margin:10px 0">${PS.passed.length ? 'ไม่พบรายชื่อที่ค้นหา' : 'ยังไม่มีนักเรียนผ่านบูทนี้'}</p>`;
-  };
-  const loadStats = () => api('staffStats', S.token, boothId).then(s => {
-    if (!s.passed) s.passed = (s.recent || []).map(r => Object.assign({ grade: 0, room: '' }, r)); // เผื่อเซิร์ฟเวอร์ยังเป็นเวอร์ชันเก่า
-    PS = s; PS.gradeTotal = PS.gradeTotal || {};
-    $('#sbTotal', root).textContent = s.total + ' คน';
-    drawPassed();
-  }).catch(e => toast(e.message));
-  $('#sbQ', root).addEventListener('input', drawPassed);
-  $('#sbChips', root).addEventListener('click', e => { const c = e.target.closest('[data-pg]'); if (!c) return; psGrade = c.dataset.pg === 'all' ? 0 : Number(c.dataset.pg); drawPassed(); });
-  $('#sbRecent', root).addEventListener('click', e => {
-    const ph = e.target.closest('[data-psph]'), an = e.target.closest('[data-psan]');
-    if (ph) return busyBtn(ph, async () => {
-      const u = await api('getBoothPhoto', S.token, ph.dataset.psph, boothId);
-      const box = $('#psPh', root); if (box) box.innerHTML = u ? `<img class="thumb" src="${u}" alt="รูปที่นักเรียนอัปโหลด">` : '<span class="small mut">ไม่พบรูป</span>';
-    });
-    if (an) return showAnswers(an.dataset.psan, boothId);
-    const row = e.target.closest('[data-ps]'); if (!row) return;
-    psOpen = psOpen === row.dataset.ps ? '' : row.dataset.ps; drawPassed();
-  });
-  $('#sbRecent', root).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-ps]')) { e.preventDefault(); e.target.click(); } });
-  $('#sbXls', root).addEventListener('click', e => busyBtn(e.target, async () => {
-    if (!PS || !PS.passed.length) { toast('ยังไม่มีรายชื่อ'); return; }
-    await loadLib(LIB.xlsx);
-    const list = PS.passed.slice().sort((a, b) => (a.grade || 99) - (b.grade || 99) || numCmp(a.room, b.room) || numCmp(a.studentId, b.studentId));
-    const bn = (booths.find(x => x.boothId === boothId) || {}).name || boothId;
-    const rows = [['ลำดับ', 'รหัสประจำตัว', 'ชื่อ-นามสกุล', 'ชั้น', 'ห้อง', 'เวลาที่ผ่าน']].concat(list.map((r, k) => [k + 1, r.studentId, r.name, r.grade ? 'ม.' + r.grade : '', r.room,
-      new Date(r.at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })]));
-    const ws = XLSX.utils.aoa_to_sheet(rows);
-    ws['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 34 }, { wch: 6 }, { wch: 6 }, { wch: 18 }];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'ผ่านบูท');
-    XLSX.writeFile(wb, 'ผ่านบูท_' + String(bn).replace(/[\/\\?*:\[\]"<>|·]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 40) + '.xlsx');
-  }));
-  showReq(); loadStats();
+  showReq();
   const sel = $('#sbBooth', root);
-  if (sel) sel.addEventListener('change', () => { boothId = sel.value; store.set('satree_booth', boothId); $('#sbResult', root).innerHTML = ''; showReq(); loadStats(); });
-  $('#sbRef', root).addEventListener('click', loadStats);
+  if (sel) sel.addEventListener('change', () => { boothId = sel.value; store.set('satree_booth', boothId); $('#sbResult', root).innerHTML = ''; showReq(); });
   const out = $('#sbResult', root);
   async function check(code) {
     out.innerHTML = LOADING;
@@ -1966,7 +1901,6 @@ async function staffView(root, standalone) {
         out.innerHTML = `<div class="result done"><div class="okmark"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-16"/></svg></div><h2 style="margin:0">บันทึกแล้ว</h2><p>${esc(p.student.name)} ผ่าน ${esc(p.booth.name)}</p>
           <div class="msg ok">ความคืบหน้า ${p.passedCount}/${p.required} บูท${p.done ? ' · ครบเกณฑ์ รับเกียรติบัตรได้แล้ว' : ''}</div></div>`;
         confetti(p.done ? 180 : 70);
-        loadStats();
       }));
     } catch (e) { out.innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; }
   }
@@ -2031,6 +1965,76 @@ function staffHome() {
   const p = $('#sfpane');
   if (sfTab === 'scan') staffView(p, true); else boothInfo(p);
 }
+/* การ์ดรายชื่อผู้ผ่านบูท (แท็บ "ข้อมูลบูท" ของเจ้าหน้าที่) */
+function mountPassedList(host, boothId, boothName) {
+  host.innerHTML = `<div class="card plist">
+      <div class="row"><h3 class="sp" style="margin:0">ผ่านบูทนี้แล้ว <span id="sbTotal" class="pill p-blue">-</span></h3>
+        <button type="button" class="btn2" id="sbXls">⬇ Excel</button><button type="button" class="btn2" id="sbRef">รีเฟรช</button></div>
+      <input id="sbQ" type="search" placeholder="ค้นหาชื่อหรือรหัส" aria-label="ค้นหาชื่อหรือรหัส" style="margin:10px 0 8px">
+      <div class="pchips" id="sbChips"></div>
+      <div id="sbRecent">${LOADING}</div>
+    </div>`;
+  /* รายชื่อผู้ผ่าน: แยกตามชั้น เรียงตามห้องแล้วตามรหัส กดแถวเพื่อดูรูป/คำตอบ */
+  let PS = null, psGrade = 0, psOpen = '';
+  const numCmp = (a, b) => String(a).localeCompare(String(b), 'th', { numeric: true });
+  const drawPassed = () => {
+    if (!PS) return;
+    const q = $('#sbQ', host).value.trim().toLowerCase();
+    const list = PS.passed.filter(r => !q || r.studentId.toLowerCase().indexOf(q) >= 0 || r.name.toLowerCase().indexOf(q) >= 0);
+    const grades = [1, 2, 3, 4, 5, 6].filter(g => PS.gradeTotal[g] || list.some(r => r.grade === g));
+    if (list.some(r => !r.grade)) grades.push(0);
+    const cnt = g => list.filter(r => r.grade === g).length;
+    $('#sbChips', host).innerHTML = `<button type="button" class="pchip" data-pg="all" aria-pressed="${psGrade === 0}">ทั้งหมด <b>${list.length}</b></button>` +
+      grades.filter(g => g).map(g => `<button type="button" class="pchip g${g}" data-pg="${g}" aria-pressed="${psGrade === g}" ${cnt(g) ? '' : 'data-empty'}>ม.${g} <b>${cnt(g)}</b></button>`).join('');
+    const show = grades.filter(g => !psGrade || g === psGrade);
+    const html = show.map(g => {
+      const rs = list.filter(r => r.grade === g).sort((a, b) => numCmp(a.room, b.room) || numCmp(a.studentId, b.studentId));
+      if (!rs.length) return '';
+      const tot = PS.gradeTotal[g] || 0, pct = tot ? Math.min(100, Math.round(rs.length / tot * 100)) : 0;
+      return `<div class="pgh g${g}"><b>${g ? 'ม.' + g : 'ไม่ระบุชั้น'}</b><span class="small mut">${rs.length}${tot && !q ? ' / ' + tot : ''} คน</span>
+          ${tot && !q ? `<span class="pbar"><i style="width:${pct}%"></i></span><span class="small mut">${pct}%</span>` : ''}</div>` +
+        rs.map(r => `<div class="prow${psOpen === r.studentId ? ' open' : ''}" data-ps="${esc(r.studentId)}" role="button" tabindex="0" aria-expanded="${psOpen === r.studentId}">
+          <span class="pid">${esc(r.studentId)}</span><span class="pnm">${esc(r.name || '-')}</span>
+          <span class="pcl g${g}">${g ? 'ม.' + g + (r.room ? '/' + esc(r.room) : '') : '-'}</span><span class="ptm">${esc(tm(r.at))}</span></div>
+          ${psOpen === r.studentId ? `<div class="pdet">${PS.requirePhoto ? `<button type="button" class="btn2" data-psph="${esc(r.studentId)}">🖼 ดูรูป</button>` : ''}${PS.requireQuiz ? `<button type="button" class="btn2" data-psan="${esc(r.studentId)}">📄 ดูคำตอบ</button>` : ''}${!PS.requirePhoto && !PS.requireQuiz ? '<span class="small mut">บูทนี้ไม่มีรูปหรือคำตอบให้ดู</span>' : ''}<div class="pph" id="psPh"></div></div>` : ''}`).join('');
+    }).join('');
+    $('#sbRecent', host).innerHTML = html || `<p class="mut" style="margin:10px 0">${PS.passed.length ? 'ไม่พบรายชื่อที่ค้นหา' : 'ยังไม่มีนักเรียนผ่านบูทนี้'}</p>`;
+  };
+  const loadStats = () => api('staffStats', S.token, boothId).then(s => {
+    if (!s.passed) s.passed = (s.recent || []).map(r => Object.assign({ grade: 0, room: '' }, r)); // เผื่อเซิร์ฟเวอร์ยังเป็นเวอร์ชันเก่า
+    PS = s; PS.gradeTotal = PS.gradeTotal || {};
+    $('#sbTotal', host).textContent = s.total + ' คน';
+    drawPassed();
+  }).catch(e => toast(e.message));
+  $('#sbQ', host).addEventListener('input', drawPassed);
+  $('#sbChips', host).addEventListener('click', e => { const c = e.target.closest('[data-pg]'); if (!c) return; psGrade = c.dataset.pg === 'all' ? 0 : Number(c.dataset.pg); drawPassed(); });
+  $('#sbRecent', host).addEventListener('click', e => {
+    const ph = e.target.closest('[data-psph]'), an = e.target.closest('[data-psan]');
+    if (ph) return busyBtn(ph, async () => {
+      const u = await api('getBoothPhoto', S.token, ph.dataset.psph, boothId);
+      const box = $('#psPh', host); if (box) box.innerHTML = u ? `<img class="thumb" src="${u}" alt="รูปที่นักเรียนอัปโหลด">` : '<span class="small mut">ไม่พบรูป</span>';
+    });
+    if (an) return showAnswers(an.dataset.psan, boothId);
+    const row = e.target.closest('[data-ps]'); if (!row) return;
+    psOpen = psOpen === row.dataset.ps ? '' : row.dataset.ps; drawPassed();
+  });
+  $('#sbRecent', host).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-ps]')) { e.preventDefault(); e.target.click(); } });
+  $('#sbXls', host).addEventListener('click', e => busyBtn(e.target, async () => {
+    if (!PS || !PS.passed.length) { toast('ยังไม่มีรายชื่อ'); return; }
+    await loadLib(LIB.xlsx);
+    const list = PS.passed.slice().sort((a, b) => (a.grade || 99) - (b.grade || 99) || numCmp(a.room, b.room) || numCmp(a.studentId, b.studentId));
+    const bn = boothName || boothId;
+    const rows = [['ลำดับ', 'รหัสประจำตัว', 'ชื่อ-นามสกุล', 'ชั้น', 'ห้อง', 'เวลาที่ผ่าน']].concat(list.map((r, k) => [k + 1, r.studentId, r.name, r.grade ? 'ม.' + r.grade : '', r.room,
+      new Date(r.at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })]));
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 34 }, { wch: 6 }, { wch: 6 }, { wch: 18 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'ผ่านบูท');
+    XLSX.writeFile(wb, 'ผ่านบูท_' + String(bn).replace(/[\/\\?*:\[\]"<>|·]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 40) + '.xlsx');
+  }));
+  $('#sbRef', host).addEventListener('click', e => busyBtn(e.target, loadStats));
+  loadStats();
+}
 async function boothInfo(p) {
   p.innerHTML = LOADING;
   let booths, d;
@@ -2054,10 +2058,10 @@ async function boothInfo(p) {
       ${b.requirePhoto ? `<div class="kpi"><b>${d.waitingCount.toLocaleString('th-TH')}</b><span>อัปโหลดรูปแล้ว รอสแกน</span></div>` : ''}
     </div>
     <div class="card"><h3>ผ่านแล้วแยกตามชั้น</h3><div class="scroll"><table><tr>${d.byGrade.map(g => `<th class="n">ม.${g.grade}</th>`).join('')}</tr><tr>${d.byGrade.map(g => `<td class="n">${g.count}</td>`).join('')}</tr></table></div></div>
+    <div id="biPassed"></div>
     ${b.requirePhoto ? `<div class="card"><h3>รอสแกน (อัปโหลดรูปแล้ว)</h3><ul class="list">${d.waiting.map(row).join('') || '<li class="mut">ไม่มี</li>'}</ul></div>` : ''}
-    <div class="card"><div class="row"><h3 class="sp">ผ่านล่าสุด</h3><button type="button" class="btn2" id="biRef">รีเฟรช</button></div><ul class="list">${d.recent.map(row).join('') || '<li class="mut">ยังไม่มี</li>'}</ul>
-      ${d.total > 30 ? '<p class="small mut">แสดง 30 คนล่าสุด</p>' : ''}</div>`;
-  $('#biRef').addEventListener('click', () => boothInfo(p));
+`;
+  mountPassedList($('#biPassed', p), b.boothId, b.name);
   $('#biTask').addEventListener('click', () => {
     const m = modal(`<div class="row"><h2 class="sp" style="margin:0">เงื่อนไขการผ่าน · ${esc(b.name)}</h2><button type="button" class="btn2" data-close>ปิด</button></div>
       <div id="tk">${taskEditorHTML(b, d.globalView)}</div><div class="row" style="margin-top:14px"><button type="button" id="tkSave">บันทึก</button><button type="button" class="btn2" data-close>ยกเลิก</button></div>`);
