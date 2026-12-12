@@ -723,6 +723,25 @@ button,.btn{overflow:hidden}
 .sppre{text-align:center;padding:10px 0 0}
 .sppid{font:700 30px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--info);margin:2px 0 4px}
 .sppre .loading.sk,.sppre .loading{padding:14px 0 6px}
+
+/* ---------- หน้าแรก: ส่วนหัวเต็มจอแรก สีตามธีม (สีหลัก → สีพื้นหลังจุดที่ 3) ---------- */
+#app>.lp>.lp-hero{width:100vw;margin-left:calc(50% - 50vw);margin-top:-16px;min-height:100vh;min-height:100svh;border-radius:0;border:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:max(34px,calc(env(safe-area-inset-top) + 22px)) max(18px,4vw) 64px;
+  background:radial-gradient(70% 55% at 50% 30%,rgba(255,255,255,.2),transparent 65%),
+    linear-gradient(160deg,color-mix(in srgb,var(--pri) 85%,#000) 0%,var(--pri) 38%,color-mix(in srgb,var(--pri) 45%,var(--b3)) 78%,color-mix(in srgb,var(--pri) 25%,var(--b3)) 100%);
+  box-shadow:inset 0 -40px 60px -40px rgba(0,0,0,.35)}
+#app>.lp>.lp-hero>*:not(.orb):not(.ring):not(.lp-spark):not(.lp-scroll):not(.lp-heroimg){max-width:760px}
+#app>.lp>.lp-hero>.lp-heroimg{width:100%;max-width:clamp(320px,calc((100svh - 560px) * 1.85),640px)}
+#app>.lp>.lp-hero.img-only>.lp-heroimg{max-width:clamp(320px,calc((100svh - 200px) * 1.85),760px)}
+#app>.lp>.lp-hero .ring{width:min(1100px,140vw);height:min(1100px,140vw);margin:calc(min(1100px,140vw) / -2) 0 0 calc(min(1100px,140vw) / -2)}
+#app>.lp>.lp-hero .orb{width:min(46vw,420px);height:min(46vw,420px)}
+.lp-scroll{display:none}
+#app>.lp>.lp-hero .lp-scroll{display:block;position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));width:26px;height:40px;margin-left:-13px;border:2px solid rgba(255,255,255,.6);border-radius:14px}
+#app>.lp>.lp-hero .lp-scroll::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff;animation:lpWheel 1.8s ease-in-out infinite}
+@keyframes lpWheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){#app>.lp>.lp-hero .lp-scroll::after{animation:none}}
+@media (max-height:640px){#app>.lp>.lp-hero{min-height:auto;padding-bottom:70px}}
 </style>
 
 </head>
@@ -1346,6 +1365,7 @@ function renderLanding(root, d, opt) {
       ${d.dateText ? `<div class="lp-date rv" style="--d:${words.length + 4}">${CAL}<span>${esc(d.dateText)}</span></div>` : ''}` : lpImg(d.heroImg, 'lp-heroimg')}
       <div class="lp-count rv" style="--d:${words.length + 5}" id="lpCount"></div>
       <div class="lp-cta rv" style="--d:${words.length + 6}"><button type="button" class="big btnY lp-go">${cta}</button>${zones.length ? '<button type="button" class="btn2 lp-see">ดูโซนกิจกรรม ↓</button>' : ''}</div>
+      <span class="lp-scroll" aria-hidden="true"></span>
     </section>
     ${d.intro ? `<p class="lp-intro lp-rv">${esc(d.intro)}</p>` : ''}
     ${zones.length > 1 ? `<nav class="lp-chips" aria-label="โซนกิจกรรม">${zones.map((z, i) => `<button type="button" data-lz="${i}" style="--zc:${hexOk(z.color) ? z.color : LP_COLORS[i % LP_COLORS.length]}">${esc(z.tag || 'โซน ' + (i + 1))}</button>`).join('')}</nav>` : ''}
