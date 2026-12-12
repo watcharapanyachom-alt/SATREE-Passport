@@ -103,6 +103,17 @@ a{color:var(--info)}
 main{max-width:1000px;margin:0 auto;padding:16px max(4vw,14px) 120px}
 .loading{padding:60px 0;text-align:center;color:var(--mut)}
 .loading::before{content:"";display:block;width:34px;height:34px;margin:0 auto 12px;border-radius:50%;border:3px solid rgba(var(--pri-rgb),.18);border-top-color:var(--pri);animation:spin .9s linear infinite}
+/* ตัวโหลดแบบโครงร่างการ์ด: แถบจางสีหลัก มีแสงวาบวิ่งผ่าน */
+.loading.sk{padding:18px 0;display:flex;flex-direction:column;gap:11px;width:100%;max-width:560px;margin:0 auto;--shine:rgba(255,255,255,.75)}
+:root[data-theme=dark] .loading.sk{--shine:rgba(255,255,255,.16)}
+:root[data-theme=dark] .loading.sk i{background:rgba(255,255,255,.09)}
+.loading.sk::before{display:none}
+.loading.sk i{position:relative;overflow:hidden;display:block;height:14px;border-radius:8px;background:rgba(var(--pri-rgb),.10)}
+.loading.sk i.c{height:104px;border-radius:var(--r);margin-bottom:4px}
+.loading.sk i.w7{width:72%}.loading.sk i.w5{width:48%}
+.loading.sk i::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,var(--shine),transparent);animation:skShine 1.3s ease-in-out infinite}
+@keyframes skShine{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.loading.sk i::after{animation:none;display:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
 #announce{max-width:1000px;margin:0 auto;padding:12px max(4vw,14px) 0}
 #announce:empty{display:none}
@@ -698,7 +709,7 @@ button,.btn{overflow:hidden}
   <div id="announce" role="status"></div>
 
   <main id="app">
-    <div class="loading" id="boot">กำลังโหลด…</div>
+    <div class="loading sk" id="boot" role="status" aria-label="กำลังโหลด"><i class="c"></i><i></i><i class="w7"></i><i class="w5"></i></div>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -738,7 +749,7 @@ const store = {
 };
 const S = { token: null, role: null, info: null };
 let PUB = { eventName: '', schoolName: '', consentText: '' };
-const LOADING = '<div class="loading">กำลังโหลด…</div>';
+const LOADING = '<div class="loading sk" role="status" aria-label="กำลังโหลด"><i class="c"></i><i></i><i class="w7"></i><i class="w5"></i></div>'; // โครงร่างการ์ดวาบแสงระหว่างโหลด
 const STANDALONE = !!window.SATREE_API; // true = หน้าเว็บบน GitHub Pages
 const LIB = {
   xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
