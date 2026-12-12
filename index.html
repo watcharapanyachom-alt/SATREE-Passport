@@ -603,6 +603,78 @@ button,.btn{overflow:hidden}
 .cert .sign img{height:64px;display:block;margin:0 auto -6px}
 .cert .sign .ln{border-top:1px dotted #555;padding-top:4px}
 .cert .abs{position:absolute;left:0;right:0;text-align:center}
+/* ---------- Passport แบบพาสปอร์ตจริง (ลายกันปลอม โฮโลแกรม ช่องตรา MRZ) ---------- */
+.pp2{padding:20px 20px 16px;background:linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 35%),linear-gradient(135deg,color-mix(in srgb,var(--pri) 78%,#000),var(--pri) 55%,var(--pri2))}
+.pp2 .gold{color:var(--acc)}
+.pp2 .guil{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.16;pointer-events:none;fill:none;stroke:var(--acc);stroke-width:.8}
+.pp2 .guil .r{stroke:#fff;stroke-width:.6}
+.pp2 .holo{position:absolute;inset:-40%;z-index:-1;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,transparent 42%,rgba(var(--acc-rgb),.28) 47%,rgba(150,200,255,.32) 50%,rgba(255,150,220,.22) 53%,transparent 58%)}
+.fx-full .pp2 .holo{opacity:1;animation:ppHolo 5s ease-in-out infinite}
+@keyframes ppHolo{0%{transform:translateX(-35%)}60%,100%{transform:translateX(35%)}}
+.pp2 .pp-head{display:flex;align-items:center;gap:9px}
+.pp2 .crest{width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid var(--acc);display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.92);color:var(--pri);font:700 13px var(--fh),Prompt,sans-serif}
+.pp2 .crest img{width:84%;height:84%;object-fit:contain}
+.pp2 .lbl{font-size:11px;letter-spacing:.22em;opacity:1;color:var(--acc)}
+.pp2 .nm{margin:10px 0 8px}
+.pp2 .pp-fields{display:flex;flex-wrap:wrap;gap:6px 24px}
+.pp2 .pp-fields span{display:block;font-size:11.5px;opacity:.72}
+.pp2 .pp-fields b{font:600 15px/1.3 var(--fh),Prompt,sans-serif}
+.pp2 .pp-stamps{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-top:14px}
+.pp2 .slots{display:flex;flex-wrap:wrap;gap:8px}
+.pslot{width:46px;height:46px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.45);display:grid;place-items:center;align-content:center;font:600 11px/1.05 var(--fh),Prompt,sans-serif;color:rgba(255,255,255,.6)}
+.pslot.on{border:2.5px solid var(--acc);color:var(--acc);transform:rotate(-14deg);background:rgba(var(--acc-rgb),.1)}
+.pslot.on small{font-size:9px;font-weight:600}
+.pslot.more{border-style:solid;border-color:rgba(255,255,255,.3);font-size:12px}
+:root:is(.fx-lite,.fx-full) .pslot.on{animation:ppThump .7s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i,0) * 120ms + .35s)}
+@keyframes ppThump{0%{opacity:0;transform:scale(2.2) rotate(-40deg)}60%{opacity:1}100%{transform:rotate(-14deg)}}
+.pp2 .pp-count{font-size:13px;line-height:1.45;display:flex;flex-direction:column}
+.pp2 .pp-count b{font:600 15px var(--fh),Prompt,sans-serif}
+.pp2 .mrz{font:500 11px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;opacity:.45;margin-top:12px;white-space:nowrap;overflow:hidden}
+.pp2 .qrw{position:relative;align-self:center;justify-self:center;width:max-content;line-height:0}
+.pp2 .qr{box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
+.pp2 .qrw .cor{position:absolute;width:20px;height:20px;border:3px solid var(--acc);pointer-events:none}
+.pp2 .qrw .tl{left:-7px;top:-7px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.pp2 .qrw .tr{right:-7px;top:-7px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.pp2 .qrw .bl{left:-7px;bottom:-7px;border-right:0;border-top:0;border-radius:0 0 0 8px}
+.pp2 .qrw .br{right:-7px;bottom:-7px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.pp2 .qrw .scan{position:absolute;left:10px;right:10px;top:12px;height:2px;border-radius:2px;background:var(--acc);box-shadow:0 0 10px var(--acc);opacity:0;pointer-events:none}
+:root:is(.fx-lite,.fx-full) .pp2 .qrw .scan{opacity:.9;animation:ppScan 2.2s ease-in-out infinite alternate}
+@keyframes ppScan{to{top:calc(100% - 14px)}}
+@media(max-width:520px){.pp2 .qrw{margin-top:6px}.pp2 .pp-head,.pp2 .pp-fields,.pp2 .pp-stamps,.pp2 .slots{justify-content:center}.pp2 .pp-count{align-items:center}.pp2 .mrz{text-align:center}}
+
+/* ---------- การ์ดบูทแบบตั๋วโซน ---------- */
+.stamp.bc2{flex-direction:row;padding:0;gap:0;overflow:hidden}
+.bc2 .zside{width:58px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--zc) 75%,#fff),var(--zc) 55%,color-mix(in srgb,var(--zc) 70%,#000))}
+.bc2 .zside small{font-size:9px;letter-spacing:.16em;opacity:.9}
+.bc2 .zside b{font:700 22px/1 var(--fh),Prompt,sans-serif;max-width:52px;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.bc2 .bbody{flex:1;padding:14px 14px 14px 16px;display:flex;flex-direction:column;gap:8px;position:relative;min-width:0}
+.bc2 .bhd{padding-right:78px;min-height:44px}
+.bc2 .bhd h3{margin:0;line-height:1.3}
+.bc2 .bbody>.row{align-self:flex-start}
+.bc2 .seal{position:absolute;right:12px;top:12px;border-radius:50%;display:grid;place-items:center;align-content:center;text-align:center;flex:none}
+.bc2 .seal.wait{width:62px;height:62px;border:2px dashed var(--fieldb);color:var(--mut);font:600 10px/1.2 var(--fh),Prompt,sans-serif;transform:none;background:none;opacity:1}
+.bc2 .seal.big{width:74px;height:74px;border:3px solid #d8344f;color:#d8344f;font:700 15px/1.1 var(--fh),Prompt,sans-serif;transform:rotate(-14deg);background:rgba(216,52,79,.06);box-shadow:inset 0 0 0 3px rgba(216,52,79,.15)}
+.bc2 .seal.big small{font-size:9px;font-weight:600}
+:root[data-theme=dark] .bc2 .seal.big{color:#ff7a8e;border-color:#ff7a8e}
+:root:is(.fx-lite,.fx-full) .stamp.bc2.done .seal.big{animation:bcStamp .7s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i,0) * 60ms + .3s)}
+@keyframes bcStamp{0%{opacity:0;transform:scale(2.4) rotate(-50deg)}60%{opacity:1}100%{transform:rotate(-14deg)}}
+.btrack{display:flex;align-items:flex-start;margin:4px 0 2px}
+.btrack .bt{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:64px;text-align:center}
+.btrack .bt span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(var(--pri-rgb),.1);color:var(--mut)}
+.btrack .bt small{font-size:11px;line-height:1.2;color:var(--mut)}
+.btrack .bt.now span{background:var(--pri);color:#fff;box-shadow:0 0 0 4px rgba(var(--pri-rgb),.18)}
+.btrack .bt.now small{color:var(--ink);font-weight:600}
+.btrack .bt.ok span{background:var(--ok);color:#fff;font-weight:700}
+.btrack .ln{flex:1;height:2px;margin:12px -18px 0;background:rgba(var(--pri-rgb),.14);border-radius:2px}
+.btrack .ln.ok{background:var(--ok)}
+:root:is(.fx-lite,.fx-full) .btrack .bt.now span{animation:btPulse 1.6s ease-out infinite}
+@keyframes btPulse{0%{box-shadow:0 0 0 0 rgba(var(--pri-rgb),.45)}100%{box-shadow:0 0 0 10px rgba(var(--pri-rgb),0)}}
+.fx-full .bc2 .btnY{position:relative;overflow:hidden}
+.fx-full .bc2 .btnY::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);transform:translateX(-100%);animation:bcShine 2.6s ease-in-out 1s infinite}
+@keyframes bcShine{60%,100%{transform:translateX(100%)}}
+@media(max-width:380px){.bc2 .zside{width:46px}.bc2 .zside b{font-size:18px}.btrack .bt{width:54px}}
 </style>
 
 </head>
@@ -803,6 +875,7 @@ function twoStep(btn, label) {
   return false;
 }
 const tm = iso => iso ? new Date(iso).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '';
+const dmy = iso => iso ? new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }) : '';
 const cls = st => 'ม.' + (st.grade || '-') + (st.room ? '/' + st.room : '');
 function loadImg(src) {
   return new Promise((res, rej) => {
@@ -1324,18 +1397,87 @@ function progressText() {
   const left = H.mandatoryLeft ? ` · เหลือบูทบังคับ ${H.mandatoryLeft} บูท` : '';
   return `ผ่านแล้ว ${H.passedCount} จาก ${H.required} บูท${left}`;
 }
+/* โซนของบูท: เลขโซนจากชื่อบูท (เช่น "Zone 1 · …") สีตามโซนในหน้าแรก ถ้าไม่มีใช้สีจากรหัสบูท */
+const ZONE_PALETTE = ['#2f6bff', '#7c3aed', '#0ea5e9', '#f59e0b', '#10b981', '#ec4899', '#ef4444', '#14b8a6'];
+function zoneLabel(b) {
+  const m = /(?:zone|โซน)\s*(\d+)/i.exec(b.name || '') || /^z(\d+)$/i.exec(b.boothId || '');
+  const zones = (PUB.landing && PUB.landing.zones) || [];
+  if (m) {
+    const n = Number(m[1]);
+    const z = zones.find(z => new RegExp('(^|\\D)' + n + '(\\D|$)').test(z.tag || '')) || zones[n - 1];
+    return { kind: 'ZONE', num: String(n), short: 'Z' + n, color: (z && hexOk(z.color)) ? z.color : ZONE_PALETTE[(n - 1) % ZONE_PALETTE.length],
+      title: String(b.name || '').replace(/^\s*(?:zone|โซน)\s*\d+\s*[·:\-–|]?\s*/i, '') || b.name };
+  }
+  let h = 0; String(b.boothId || '').split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; });
+  const id = String(b.boothId || '').slice(0, 4);
+  return { kind: 'BOOTH', num: id, short: id, color: ZONE_PALETTE[h % ZONE_PALETTE.length], title: b.name };
+}
+/* แถบขั้นตอนของบูท: (ถ่ายรูป) → (ตอบคำถาม) → เจ้าหน้าที่สแกน → ได้ตรา */
+function boothTrack(b) {
+  const st = [];
+  if (b.requirePhoto) st.push(['📷', 'ถ่ายรูป', b.passed || b.hasPhoto]);
+  if (b.requireQuiz) st.push(['📝', 'ตอบคำถาม', b.passed || b.quizPassed]);
+  st.push(['⌖', 'เจ้าหน้าที่สแกน', b.passed]);
+  st.push(['★', 'ได้ตรา', b.passed]);
+  const cur = st.findIndex(x => !x[2]);
+  return `<div class="btrack">${st.map((x, i) => (i ? `<i class="ln ${st[i - 1][2] ? 'ok' : ''}"></i>` : '') +
+    `<div class="bt ${x[2] ? 'ok' : i === cur ? 'now' : ''}"><span>${x[2] ? '✓' : x[0]}</span><small>${x[1]}</small></div>`).join('')}</div>`;
+}
+/* ลายเส้นกันปลอมบนพาสปอร์ต (คลื่นสีทอง + วงซ้อน) สร้างครั้งเดียว */
+const GUIL = (() => {
+  let h = '';
+  for (let i = 0; i < 14; i++) {
+    let d = 'M0 ' + (20 + i * 14);
+    for (let x = 0; x <= 600; x += 20) d += ' L' + x + ' ' + (20 + i * 14 + Math.sin(x / 38 + i * .7) * 10).toFixed(1);
+    h += '<path d="' + d + '"/>';
+  }
+  for (let j = 0; j < 6; j++) h += '<circle class="r" cx="470" cy="110" r="' + (30 + j * 16) + '"/>';
+  return '<svg class="guil" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">' + h + '</svg>';
+})();
+/* แถว MRZ แบบพาสปอร์ตจริง (ตัวอักษรละติน + < ยาว 44 ตัว) */
+function mrzLine(st) {
+  const clean = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const yr = (PUB.landing && /20\d\d/.exec(PUB.landing.title2 || '')) || [new Date().getFullYear()];
+  const base = 'P<SATREE<<' + clean(st.studentId) + '<<M' + clean(st.grade) + (st.room ? '<' + clean(st.room) : '') + '<<';
+  const tail = '<<' + yr[0];
+  return (base + '<'.repeat(Math.max(2, 44 - base.length - tail.length)) + tail).slice(0, 44);
+}
+/* ช่องตราประทับ: บูทที่ผ่านแล้วได้ตรา ที่เหลือเป็นช่องว่าง (แสดงไม่เกิน 8 ช่อง) */
+function stampSlots() {
+  const passed = H.booths.filter(b => b.passed);
+  const total = Math.max(H.required || 0, passed.length);
+  const MAX = 8, shown = Math.min(total, MAX);
+  let h = '';
+  for (let i = 0; i < shown; i++) {
+    const b = passed[i];
+    h += b ? `<span class="pslot on" style="--i:${i}" title="${esc(b.name)}">${esc(zoneLabel(b).short)}<small>ผ่าน</small></span>`
+      : '<span class="pslot"></span>';
+  }
+  if (total > MAX) h += `<span class="pslot more">+${total - MAX}</span>`;
+  return h;
+}
 function stPassport(p) {
-  const st = H.student, pct = H.required ? Math.min(100, H.passedCount / H.required * 100) : 0;
+  const st = H.student;
+  const logo = ASSETS.logo ? `<img src="${ASSETS.logo}" alt="">` : 'S';
+  const status = H.done ? 'ครบเกณฑ์แล้ว' : H.passedCount ? 'กำลังสะสม' : 'เริ่มต้น';
   p.innerHTML = `
-  <section class="passport"><div class="orb"></div>
-    <div>
-      <div class="lbl">DIGITAL EVENT PASSPORT</div>
+  <section class="passport pp2"><div class="orb"></div>${GUIL}<div class="holo" aria-hidden="true"></div>
+    <div class="pp-main">
+      <div class="pp-head"><span class="crest">${logo}</span><span class="lbl">DIGITAL EVENT PASSPORT</span></div>
       <div class="nm">${esc(st.name)}</div>
-      <div>${esc(cls(st))} · รหัส ${esc(st.studentId)}</div>
-      <div class="meter"><i style="width:${pct}%"></i></div>
-      <div class="small">${esc(progressText())}</div>
+      <div class="pp-fields">
+        <div><span>ชั้น</span><b>${esc(cls(st))}</b></div>
+        <div><span>รหัส</span><b>${esc(st.studentId)}</b></div>
+        <div><span>สถานะ</span><b class="gold">${status}</b></div>
+      </div>
+      <div class="pp-stamps">
+        <div class="slots">${stampSlots()}</div>
+        <div class="pp-count"><b>${H.passedCount} / ${H.required} บูท</b>${H.mandatoryLeft ? `<span class="gold">บูทบังคับเหลือ ${H.mandatoryLeft}</span>` : H.done ? '<span class="gold">พร้อมรับเกียรติบัตร</span>' : ''}</div>
+      </div>
+      <div class="mrz" aria-hidden="true">${esc(mrzLine(st))}</div>
     </div>
-    <div class="qr" id="myQR"></div>
+    <div class="qrw"><div class="qr" id="myQR"></div><i class="scan" aria-hidden="true"></i>
+      <i class="cor tl"></i><i class="cor tr"></i><i class="cor bl"></i><i class="cor br"></i></div>
   </section>
   ${H.done ? '<div class="msg ok">ทำกิจกรรมครบตามเกณฑ์แล้ว รับเกียรติบัตรได้ที่แท็บ "เกียรติบัตร"</div>' : ''}
   <div class="card" style="margin-top:14px">
@@ -1358,7 +1500,7 @@ function stBooths(p) {
     let act = '';
     const bv = b.view || {};
     const view = (b.hasPhoto && H.viewPhoto !== false && bv.photo !== false ? `<button type="button" class="btn2" data-view="${esc(b.boothId)}">🖼 ดูรูปที่ส่ง</button>` : '') + (b.answered && H.viewAnswers !== false && bv.answers !== false ? `<button type="button" class="btn2" data-ans="${esc(b.boothId)}">📄 ดูคำตอบที่ส่ง</button>` : '');
-    if (b.passed) act = `<span class="pill p-ok">ผ่านแล้ว ${esc(tm(b.passedAt))}</span>`;
+    if (b.passed) act = `<span class="pill p-ok">ผ่านแล้ว เวลา ${esc(tm(b.passedAt))} น.</span>`;
     else {
       const steps = [];
       if (b.requirePhoto) steps.push(`<div class="step ${b.hasPhoto ? 'done' : ''}"><span class="sn">${b.hasPhoto ? '✓' : '📷'}</span><div class="sp"><b>ถ่ายรูป</b><div class="small mut">${b.hasPhoto ? 'อัปโหลดแล้ว' : 'ถ่ายรูปที่บูทแล้วอัปโหลด'}</div></div>
@@ -1369,12 +1511,17 @@ function stBooths(p) {
       act = steps.join('') + (steps.length ? (ready ? '<div class="msg ok small" style="margin:0">ครบเงื่อนไขแล้ว ให้เจ้าหน้าที่สแกน QR ได้เลย</div>' : '') : '<span class="pill p-blue">ให้เจ้าหน้าที่สแกน QR</span>');
     }
     if (view) act += `<div class="row">${view}</div>`;
-    return `<article class="stamp ${b.passed ? 'done' : ''}">
-      <div class="hd"><div class="seal">${b.passed ? '✓' : esc(b.boothId.slice(0, 4))}</div>
-        <div><h3 style="margin:0">${esc(b.name)}</h3>${b.location ? `<div class="small mut">${esc(b.location)}</div>` : ''}</div></div>
-      ${b.description ? `<div class="small">${esc(b.description)}</div>` : ''}
-      <div class="row">${b.mandatory ? '<span class="pill p-bad">บูทบังคับ</span>' : ''}${taskPills(b)}</div>
-      ${act}</article>`;
+    const z = zoneLabel(b);
+    return `<article class="stamp bc2 ${b.passed ? 'done' : ''}" style="--zc:${z.color}">
+      <div class="zside"><small>${z.kind}</small><b>${esc(z.num)}</b></div>
+      <div class="bbody">
+        ${b.passed ? `<div class="seal big">ผ่าน<small>${esc(dmy(b.passedAt))}</small></div>` : '<div class="seal wait">รอ<br>ประทับตรา</div>'}
+        <div class="bhd"><h3>${esc(z.title)}</h3>${b.location ? `<div class="small mut">📍 ${esc(b.location)}</div>` : ''}</div>
+        ${b.description ? `<div class="small">${esc(b.description)}</div>` : ''}
+        <div class="row">${b.mandatory ? '<span class="pill p-bad">บูทบังคับ</span>' : ''}${taskPills(b)}</div>
+        ${boothTrack(b)}
+        ${act}
+      </div></article>`;
   }).join('') + '</div>';
   $$('[data-up]', p).forEach(inp => inp.addEventListener('change', () => {
     const f = inp.files[0]; if (!f) return;
