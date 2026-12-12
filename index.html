@@ -704,6 +704,22 @@ button,.btn{overflow:hidden}
 .biupd{font-size:12.5px;color:var(--mut);text-align:right;margin:-4px 4px 8px;min-height:18px;display:flex;justify-content:flex-end;align-items:center;gap:6px}
 .biupd.on{color:var(--info);font-weight:600}
 .biupd .spin{width:12px;height:12px;border-radius:50%;border:2px solid rgba(var(--pri-rgb),.25);border-top-color:var(--pri);animation:spin .8s linear infinite;display:inline-block}
+
+/* ---------- หน้าต่างผลสแกน (เจ้าหน้าที่/แอดมิน) ---------- */
+.modal>.card.scancard{position:relative;max-width:460px;width:100%}
+.scancard .spx{position:absolute;right:12px;top:12px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:16px;background:rgba(var(--pri-rgb),.08);color:var(--ink);box-shadow:none;border:0}
+.scancard .spimg{cursor:zoom-in;max-height:240px;object-fit:cover;margin:6px 0 4px;transition:max-height .3s}
+.scancard .spimg.big{max-height:70vh;object-fit:contain;cursor:zoom-out}
+.spbtns{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.spbtns .spok{background:linear-gradient(180deg,#19b07a,#0b8a5c);border-color:transparent;color:#fff}
+.spno{background:rgba(216,52,79,.07);color:var(--bad);border:1.5px solid rgba(216,52,79,.45);box-shadow:none}
+.spno.solid{background:#c62f48;color:#fff;border-color:#c62f48}
+.rjchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.rjchip{min-height:36px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:600;background:rgba(var(--gl),.6);color:var(--ink);border:1px solid var(--fieldb);box-shadow:none}
+.rjchip[aria-pressed=true]{background:#c62f48;color:#fff;border-color:#c62f48}
+.rjmark{width:60px;height:60px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:700;color:#fff;background:#c62f48;animation:rjPop .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes rjPop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
+.rjnote{margin:0}
 </style>
 
 </head>
@@ -1579,6 +1595,7 @@ function stBooths(p) {
         ${b.description ? `<div class="small">${esc(b.description)}</div>` : ''}
         <div class="row">${b.mandatory ? '<span class="pill p-bad">บูทบังคับ</span>' : ''}${taskPills(b)}</div>
         ${boothTrack(b)}
+        ${b.rejected && !b.passed ? `<div class="msg bad small rjnote"><b>⚠️ รูปไม่ผ่าน</b> · ${esc(b.rejected.reason)}<br>ถ่ายรูปใหม่แล้วอัปโหลด จากนั้นให้เจ้าหน้าที่สแกนอีกครั้ง</div>` : ''}
         ${act}
       </div></article>`;
   }).join('') + '</div>';
@@ -1903,36 +1920,84 @@ async function staffView(root, standalone) {
   const sel = $('#sbBooth', root);
   if (sel) sel.addEventListener('change', () => { boothId = sel.value; store.set('satree_booth', boothId); $('#sbResult', root).innerHTML = ''; showReq(); });
   const out = $('#sbResult', root);
+  /* ผลสแกนแสดงเป็นหน้าต่างเด้ง: ยืนยันผ่าน / ไม่ผ่าน (เลือกเหตุผล) / ปิด */
+  const REJECT_REASONS = ['รูปไม่ใช่ที่บูทนี้', 'ไม่เห็นหน้า / รูปไม่ชัด', 'ไม่ใช่คนเดียวกัน', 'อื่น ๆ'];
   async function check(code) {
-    out.innerHTML = LOADING;
-    try {
-      const r = await api('staffCheck', S.token, code, boothId);
-      out.innerHTML = `<div class="result ${r.status}">
-        <div class="row"><div class="sp"><h2 style="margin:0">${esc(r.student.name)}</h2><div class="mut">${esc(cls(r.student))} · รหัส ${esc(r.student.studentId)}</div></div>
-        <span class="pill p-blue">ผ่านแล้ว ${r.passedCount}/${r.required}</span></div>
-        <div class="msg ${r.status === 'ready' ? 'ok' : r.status === 'done' ? 'warn' : 'bad'}">${esc(r.message)}</div>
+    const fromManual = document.activeElement === $('#sbId', root);
+    out.innerHTML = '';
+    const m = modal('<div class="loading">กำลังตรวจสอบ…</div>'), c = $('.card', m);
+    m.classList.add('scanpop'); c.classList.add('scancard');
+    const closeAll = () => { m.remove(); if (fromManual) { const i = $('#sbId', root); if (i) { i.value = ''; i.focus(); } } };
+    m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) { e.stopPropagation(); closeAll(); } }, true);
+    let r;
+    try { r = await api('staffCheck', S.token, code, boothId); }
+    catch (e) { c.innerHTML = `<div class="msg bad">${esc(e.message)}</div><button type="button" class="wide btn2" data-close>ปิด</button>`; return; }
+    const head = `<button type="button" class="spx" data-close aria-label="ปิด">✕</button>
+      <h2 style="margin:0;padding-right:40px">${esc(r.student.name)}</h2>
+      <div class="mut small">${esc(cls(r.student))} · รหัส ${esc(r.student.studentId)} · ผ่านแล้ว ${r.passedCount}/${r.required}</div>`;
+    const showMain = () => {
+      const canReject = r.status !== 'done' && r.booth.requirePhoto && r.hasPhoto;
+      c.innerHTML = head + `
+        <div class="msg ${r.status === 'ready' ? 'ok' : r.status === 'done' ? 'warn' : 'bad'}" style="margin-top:12px">${r.status === 'ready' ? '✅ ' : r.status === 'done' ? 'ℹ️ ' : '⛔ '}${esc(r.message)}</div>
+        ${r.rejected ? `<div class="msg warn small">เคยไม่ให้ผ่านเมื่อ ${esc(tm(r.rejected.at))} น.: ${esc(r.rejected.reason)} · นักเรียนยังไม่ได้อัปโหลดรูปใหม่</div>` : ''}
         ${r.booth.requireQuiz || r.answered ? `<div class="row" style="margin-bottom:10px">${r.booth.requireQuiz ? `<span class="pill ${r.quizPassed ? 'p-ok' : 'p-warn'}">📝 คำถาม: ${r.answered ? (r.quizPassed ? 'ผ่าน ' : 'ยังไม่ผ่าน ') + r.quizScore + '/' + r.quizTotal : 'ยังไม่ได้ตอบ'}</span>` : ''}
-          ${r.answered ? '<button type="button" class="btn2" id="sbAns">ดูคำตอบของนักเรียน</button>' : ''}</div>` : ''}
-        <div id="sbPhoto"></div>
-        ${r.status === 'ready' ? '<button type="button" class="wide big" id="sbOk">ยืนยันผ่านบูท</button>' : ''}
-      </div>`;
+          ${r.answered ? '<button type="button" class="btn2" id="spAns">ดูคำตอบของนักเรียน</button>' : ''}</div>` : ''}
+        <div id="spPhoto">${r.booth.requirePhoto && r.hasPhoto ? '<div class="small mut">กำลังโหลดรูป…</div>' : ''}</div>
+        <div class="spbtns">
+          ${r.status === 'ready' ? '<button type="button" class="big wide spok" id="spOk">✓ ยืนยันผ่านบูท</button>' : ''}
+          ${canReject ? '<button type="button" class="big wide spno" id="spNo">✕ ไม่ผ่าน</button>' : ''}
+          ${r.status !== 'ready' ? '<button type="button" class="wide btn2" data-close>ปิด</button>' : ''}
+        </div>`;
       if (r.booth.requirePhoto && r.hasPhoto) {
-        $('#sbPhoto', out).innerHTML = '<div class="small mut">กำลังโหลดรูป…</div>';
         api('getBoothPhoto', S.token, r.student.studentId, boothId).then(u => {
-          const ph = $('#sbPhoto', out);
-          if (ph) ph.innerHTML = u ? `<div class="small mut">รูปที่นักเรียนอัปโหลด ตรวจว่าเป็นคนเดียวกัน</div><img class="thumb" src="${u}" alt="รูปนักเรียน" style="margin:6px 0 10px">` : '';
-        }).catch(() => {});
+          const ph = $('#spPhoto', c);
+          if (ph) ph.innerHTML = u ? `<div class="small mut">รูปที่นักเรียนอัปโหลด ตรวจว่าเป็นคนเดียวกัน · แตะเพื่อขยาย</div><img class="thumb spimg" src="${u}" alt="รูปนักเรียน">` : '';
+          const im = $('.spimg', c); if (im) im.addEventListener('click', () => im.classList.toggle('big'));
+        }).catch(() => { const ph = $('#spPhoto', c); if (ph) ph.innerHTML = ''; });
       }
-      const an = $('#sbAns', out); if (an) an.addEventListener('click', () => showAnswers(r.student.studentId, boothId));
-      const ok = $('#sbOk', out);
+      const an = $('#spAns', c); if (an) an.addEventListener('click', () => showAnswers(r.student.studentId, boothId));
+      const ok = $('#spOk', c);
       if (ok) ok.addEventListener('click', () => busyBtn(ok, async () => {
         const p = await api('staffPass', S.token, r.student.studentId, boothId);
-        out.innerHTML = `<div class="result done"><div class="okmark"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-16"/></svg></div><h2 style="margin:0">บันทึกแล้ว</h2><p>${esc(p.student.name)} ผ่าน ${esc(p.booth.name)}</p>
-          <div class="msg ok">ความคืบหน้า ${p.passedCount}/${p.required} บูท${p.done ? ' · ครบเกณฑ์ รับเกียรติบัตรได้แล้ว' : ''}</div></div>`;
+        c.innerHTML = `<div class="result done" style="border:0;box-shadow:none;background:none;padding:6px 0 0"><div class="okmark"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-16"/></svg></div><h2 style="margin:0">บันทึกแล้ว</h2><p>${esc(p.student.name)} ผ่าน ${esc(p.booth.name)}</p>
+          <div class="msg ok">ความคืบหน้า ${p.passedCount}/${p.required} บูท${p.done ? ' · ครบเกณฑ์ รับเกียรติบัตรได้แล้ว' : ''}</div>
+          <button type="button" class="big wide" data-close>สแกนคนต่อไป</button></div>`;
         confetti(p.done ? 180 : 70);
         SF.stale[boothId] = true; // แท็บ "ข้อมูลบูท" จะโหลดใหม่ครั้งถัดไป
       }));
-    } catch (e) { out.innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; }
+      const no = $('#spNo', c); if (no) no.addEventListener('click', showReject);
+    };
+    const showReject = () => {
+      let pick = '';
+      c.innerHTML = `<button type="button" class="spx" id="spBack" aria-label="ย้อนกลับ">←</button>
+        <h2 style="margin:0;padding-right:40px;color:var(--bad)">ไม่ให้ผ่าน</h2>
+        <div class="mut small">${esc(r.student.name)} · ${esc(r.student.studentId)}</div>
+        <label style="margin-top:14px">เหตุผล</label>
+        <div class="rjchips">${REJECT_REASONS.map(t => `<button type="button" class="rjchip" data-rj="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
+        <textarea id="spWhy" rows="2" maxlength="200" placeholder="พิมพ์ข้อความถึงนักเรียน (ไม่บังคับ)" aria-label="ข้อความถึงนักเรียน"></textarea>
+        <div class="small" id="spErr" style="color:var(--bad);min-height:18px;margin-top:4px"></div>
+        <p class="small mut" style="margin:2px 0 10px">นักเรียนจะเห็นเหตุผลนี้ในการ์ดบูท ระบบไม่ลบรูปเดิม ข้อความจะหายเมื่อนักเรียนอัปโหลดรูปใหม่</p>
+        <button type="button" class="big wide spno solid" id="spRj">ยืนยันไม่ให้ผ่าน</button>`;
+      $('#spBack', c).addEventListener('click', showMain);
+      $$('[data-rj]', c).forEach(b => b.addEventListener('click', () => {
+        pick = pick === b.dataset.rj ? '' : b.dataset.rj;
+        $$('[data-rj]', c).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.rj === pick)));
+        $('#spErr', c).textContent = '';
+      }));
+      $('#spWhy', c).addEventListener('input', () => { $('#spErr', c).textContent = ''; });
+      $('#spRj', c).addEventListener('click', e => {
+        const txt = $('#spWhy', c).value.trim();
+        if (!pick && !txt) { $('#spErr', c).textContent = 'เลือกเหตุผลหรือพิมพ์ข้อความก่อน'; return; }
+        const why = pick && pick !== 'อื่น ๆ' ? pick + (txt ? ' · ' + txt : '') : (txt || pick);
+        busyBtn(e.target, async () => {
+          await api('staffReject', S.token, r.student.studentId, boothId, why);
+          c.innerHTML = `<div style="text-align:center;padding:8px 0"><div class="rjmark">✕</div><h2 style="margin:6px 0 4px">บันทึกแล้ว: ไม่ให้ผ่าน</h2>
+            <p class="mut">${esc(r.student.name)}<br>เหตุผล: ${esc(why)}</p><button type="button" class="big wide" data-close>สแกนคนต่อไป</button></div>`;
+          SF.stale[boothId] = true;
+        });
+      });
+    };
+    showMain();
   }
   /* กล้องสด (ใช้ได้เฉพาะหน้าเว็บบน GitHub เพราะ Google ปิดสิทธิ์กล้องในเว็บแอป) */
   const liveBtn = $('#sbLive', root);
@@ -1962,7 +2027,7 @@ async function staffView(root, standalone) {
       const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
       timer = setInterval(() => {
         if (busyScan || !stream || v.readyState < 2 || !v.videoWidth) return;
-        if (out.querySelector('#sbOk')) return; // รอยืนยันคนปัจจุบันก่อน
+        if (document.querySelector('.modal.scanpop')) return; // รอปิดหน้าต่างผลสแกนก่อน
         const sc = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
         c.width = Math.round(v.videoWidth * sc); c.height = Math.round(v.videoHeight * sc);
         x.drawImage(v, 0, 0, c.width, c.height);
