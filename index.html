@@ -778,6 +778,10 @@ button,.btn{overflow:hidden}
   #splash.out .sp-panel{animation:spLift .95s cubic-bezier(.76,0,.24,1) forwards}
   #splash.out .sp-in{animation:spAway .6s cubic-bezier(.5,0,.75,0) forwards}
   #splash.out{pointer-events:none}
+  /* หน้าแรกซ่อนไว้ระหว่างหน้าเปิด แล้วค่อยเลื่อนขึ้นมาหลังม่านสีน้ำเงินขึ้นไปจนสุด */
+  body.sp-hold header.top,body.sp-hold #app{opacity:0;transform:translateY(32px)}
+  body.sp-reveal header.top,body.sp-reveal #app{transition:opacity .7s ease-out,transform .9s cubic-bezier(.2,.8,.2,1)}
+  body.sp-reveal #app{transition-delay:.12s}
   @keyframes spPop{to{opacity:1;transform:none}}
   @keyframes spUp{to{opacity:1;transform:none}}
   @keyframes spFade{to{opacity:.88}}
@@ -806,6 +810,7 @@ button,.btn{overflow:hidden}
   /* ใช้โลโก้และชื่อที่จำไว้ในเครื่อง (ครั้งแรกที่เปิดจะเติมให้เมื่อโหลดข้อมูลจากระบบเสร็จ ถ้ายังไม่ปิดหน้าเปิด) */
   window.satreeSplash = (function () {
     var el = document.getElementById('splash'), done = false, t0 = Date.now(), HOLD = 2300;
+    document.body.classList.add('sp-hold');
     function fill(o) {
       if (!o || done) return;
       if (o.logo) {
@@ -819,7 +824,14 @@ button,.btn{overflow:hidden}
     function close() {
       if (done) return; done = true;
       el.classList.add('out');
-      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1000);
+      var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      /* รอม่านเลื่อนขึ้นจนพ้นจอก่อน แล้วจึงเอาม่านออกและเผยหน้าแรก */
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+        var b = document.body; b.classList.add('sp-reveal');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { b.classList.remove('sp-hold'); }); });
+        setTimeout(function () { b.classList.remove('sp-reveal'); }, 1200);
+      }, rm ? 420 : 960);
     }
     try {
       var a = JSON.parse(localStorage.getItem('satree_assets') || 'null') || {};
