@@ -1275,8 +1275,8 @@ function showLogin() {
     <label for="lName">ชื่อ-นามสกุล</label>
     <input id="lName" required placeholder="เช่น สมใจ ใจดี">
     <label for="lId">รหัสประจำตัวนักเรียน</label>
-    <input id="lId" required inputmode="numeric" placeholder="เช่น 12345">
-    <p class="small mut" style="margin-top:6px">ไม่ต้องพิมพ์คำนำหน้า (ด.ญ. / น.ส.)</p>
+    <input id="lId" required inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="เช่น 12345 หรือ G0001">
+    <p class="small mut" style="margin-top:6px">ไม่ต้องพิมพ์คำนำหน้า (ด.ญ. / น.ส.) · นักเรียนโรงเรียนอื่นใช้รหัสที่ขึ้นต้นด้วย G</p>
     <button class="wide big" type="submit">เข้าสู่ระบบ</button>
     </div>
     <p class="small mut" id="consent" style="margin-top:12px"></p>
@@ -1953,7 +1953,7 @@ async function staffView(root, standalone) {
         : PUB.scannerUrl ? `<a class="btn big wide" href="${esc(PUB.scannerUrl)}" target="_blank" rel="noopener">สแกนด้วยกล้องสด (เปิดหน้าเว็บ GitHub)</a>` : ''}
       <label class="btn ${STANDALONE || PUB.scannerUrl ? 'btn2' : 'big'} wide" style="margin:${STANDALONE || PUB.scannerUrl ? '10px' : '0'} 0 0">ถ่ายรูป QR นักเรียน<input type="file" accept="image/*" capture="environment" class="hide" id="sbCam"></label>
       <p class="small mut" style="margin:10px 0 0">${STANDALONE ? 'ครั้งแรกเบราว์เซอร์จะถามสิทธิ์กล้อง ให้กดอนุญาต · ' : PUB.scannerUrl ? 'หน้าเว็บ GitHub เปิดในแท็บใหม่ ล็อกอินด้วยบัญชีเดียวกัน · ' : 'บนมือถือ ปุ่มนี้จะเปิดแอปกล้อง ให้ถ่ายรูป QR ให้ชัด · '}ใช้เครื่องสแกนบาร์โค้ด USB ยิงใส่ช่องรหัสด้านล่างได้</p>
-      <form class="row" id="sbManual" style="margin-top:14px"><input id="sbId" inputmode="numeric" placeholder="หรือพิมพ์รหัสประจำตัว" style="flex:1"><button type="submit" class="btn2">ตรวจสอบ</button></form>
+      <form class="row" id="sbManual" style="margin-top:14px"><input id="sbId" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="หรือพิมพ์รหัสประจำตัว (เช่น 12345 / G0001)" style="flex:1"><button type="submit" class="btn2">ตรวจสอบ</button></form>
     </div>
     <div id="sbResult" style="margin-top:14px"></div>
 `;
