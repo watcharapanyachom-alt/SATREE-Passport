@@ -742,6 +742,17 @@ button,.btn{overflow:hidden}
 @keyframes lpWheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){#app>.lp>.lp-hero .lp-scroll::after{animation:none}}
 @media (max-height:640px){#app>.lp>.lp-hero{min-height:auto;padding-bottom:70px}}
+
+/* ---------- ฟอร์มเพิ่มนักเรียน (ในโรงเรียน / โรงเรียนอื่น) ---------- */
+.sftabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(var(--pri-rgb),.08);margin:10px 0 6px}
+.sftabs button{flex:1;min-height:40px;border-radius:10px;background:none;border:0;box-shadow:none;color:var(--mut);font-weight:600;font-size:14px}
+.sftabs button.on{background:var(--card,#fff);color:var(--info);box-shadow:0 2px 8px -4px rgba(0,0,0,.25)}
+:root[data-theme=dark] .sftabs button.on{background:rgba(255,255,255,.12)}
+.gidbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1.5px dashed rgba(var(--pri-rgb),.45);background:rgba(var(--pri-rgb),.06);border-radius:12px;padding:8px 12px}
+.gidbox b{font:600 20px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--info)}
+.sfsugg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.sfsugg .pchip{min-height:30px;font-size:12px}
+.plist .gx{--gc:#b45309}:root[data-theme=dark] .plist .gx{--gc:#ffc46b}
 </style>
 
 </head>
@@ -943,7 +954,10 @@ function twoStep(btn, label) {
 }
 const tm = iso => iso ? new Date(iso).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '';
 const dmy = iso => iso ? new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }) : '';
-const cls = st => 'ม.' + (st.grade || '-') + (st.room ? '/' + st.room : '');
+/* ชั้นเรียน: นักเรียนโรงเรียนอื่นใช้รหัสชั้น 99 และชื่อโรงเรียนแทนห้อง */
+const EXT_G = 99;
+const gName = g => Number(g) === EXT_G ? 'โรงเรียนอื่น' : g ? 'ม.' + g : 'ไม่ระบุชั้น';
+const cls = st => st.school ? (st.gradeLabel || '') + ' · ' + st.school : 'ม.' + (st.grade || '-') + (st.room ? '/' + st.room : '');
 function loadImg(src) {
   return new Promise((res, rej) => {
     const i = new Image();
@@ -1681,7 +1695,9 @@ function stCert(p) {
 /* ============ เกียรติบัตร ============ */
 function certHTML(d) {
   const st = d.student;
-  const clsTxt = 'นักเรียนชั้นมัธยมศึกษาปีที่ ' + (st.grade || '') + (st.room ? '/' + st.room : '');
+  const lv = String(st.gradeLabel || '').match(/^([ปม])\.(\d)$/);
+  const clsTxt = st.school ? 'นักเรียนชั้น' + (lv ? (lv[1] === 'ป' ? 'ประถม' : 'มัธยม') + 'ศึกษาปีที่ ' + lv[2] : st.gradeLabel || '') + ' ' + st.school
+    : 'นักเรียนชั้นมัธยมศึกษาปีที่ ' + (st.grade || '') + (st.room ? '/' + st.room : '');
   if (d.bg && d.certBgMode === 'name') {
     const top = Math.max(0, Math.min(95, Number(d.certNameTop) || 46));
     return `<img class="bgimg" src="${d.bg}" alt=""><div class="abs" style="top:${top}%"><div class="name" style="display:inline-block;border:0">${esc(st.name)}</div><div class="cls">${esc(clsTxt)}</div></div>`;
@@ -2107,21 +2123,21 @@ function mountPassedList(host, boothId, boothName, data, onRefresh) {
     if (!PS) return;
     const q = $('#sbQ', host).value.trim().toLowerCase();
     const list = PS.passed.filter(r => !q || r.studentId.toLowerCase().indexOf(q) >= 0 || r.name.toLowerCase().indexOf(q) >= 0);
-    const grades = [1, 2, 3, 4, 5, 6].filter(g => PS.gradeTotal[g] || list.some(r => r.grade === g));
+    const grades = [1, 2, 3, 4, 5, 6, EXT_G].filter(g => PS.gradeTotal[g] || list.some(r => r.grade === g));
     if (list.some(r => !r.grade)) grades.push(0);
     const cnt = g => list.filter(r => r.grade === g).length;
     $('#sbChips', host).innerHTML = `<button type="button" class="pchip" data-pg="all" aria-pressed="${psGrade === 0}">ทั้งหมด <b>${list.length}</b></button>` +
-      grades.filter(g => g).map(g => `<button type="button" class="pchip g${g}" data-pg="${g}" aria-pressed="${psGrade === g}" ${cnt(g) ? '' : 'data-empty'}>ม.${g} <b>${cnt(g)}</b></button>`).join('');
+      grades.filter(g => g).map(g => `<button type="button" class="pchip g${g}" data-pg="${g}" aria-pressed="${psGrade === g}" ${cnt(g) ? '' : 'data-empty'}>${gName(g)} <b>${cnt(g)}</b></button>`).join('');
     const show = grades.filter(g => !psGrade || g === psGrade);
     const html = show.map(g => {
       const rs = list.filter(r => r.grade === g).sort((a, b) => numCmp(a.room, b.room) || numCmp(a.studentId, b.studentId));
       if (!rs.length) return '';
       const tot = PS.gradeTotal[g] || 0, pct = tot ? Math.min(100, Math.round(rs.length / tot * 100)) : 0;
-      return `<div class="pgh g${g}"><b>${g ? 'ม.' + g : 'ไม่ระบุชั้น'}</b><span class="small mut">${rs.length}${tot && !q ? ' / ' + tot : ''} คน</span>
+      return `<div class="pgh g${g === EXT_G ? 'x' : g}"><b>${gName(g)}</b><span class="small mut">${rs.length}${tot && !q ? ' / ' + tot : ''} คน</span>
           ${tot && !q ? `<span class="pbar"><i style="width:${pct}%"></i></span><span class="small mut">${pct}%</span>` : ''}</div>` +
         rs.map(r => `<div class="prow${psOpen === r.studentId ? ' open' : ''}" data-ps="${esc(r.studentId)}" role="button" tabindex="0" aria-expanded="${psOpen === r.studentId}">
           <span class="pid">${esc(r.studentId)}</span><span class="pnm">${esc(r.name || '-')}</span>
-          <span class="pcl g${g}">${g ? 'ม.' + g + (r.room ? '/' + esc(r.room) : '') : '-'}</span><span class="ptm">${esc(tm(r.at))}</span></div>
+          <span class="pcl g${g === EXT_G ? 'x' : g}">${g === EXT_G ? esc(cls(r)) : g ? 'ม.' + g + (r.room ? '/' + esc(r.room) : '') : '-'}</span><span class="ptm">${esc(tm(r.at))}</span></div>
           ${psOpen === r.studentId ? `<div class="pdet">${PS.requirePhoto ? `<button type="button" class="btn2" data-psph="${esc(r.studentId)}">🖼 ดูรูป</button>` : ''}${PS.requireQuiz ? `<button type="button" class="btn2" data-psan="${esc(r.studentId)}">📄 ดูคำตอบ</button>` : ''}${!PS.requirePhoto && !PS.requireQuiz ? '<span class="small mut">บูทนี้ไม่มีรูปหรือคำตอบให้ดู</span>' : ''}<div class="pph" id="psPh"></div></div>` : ''}`).join('');
     }).join('');
     $('#sbRecent', host).innerHTML = html || `<p class="mut" style="margin:10px 0">${PS.passed.length ? 'ไม่พบรายชื่อที่ค้นหา' : 'ยังไม่มีนักเรียนผ่านบูทนี้'}</p>`;
@@ -2200,7 +2216,7 @@ function drawBoothInfo(p, d, updating) {
       <div class="kpi"><b>${d.total.toLocaleString('th-TH')}</b><span>ผ่านบูทนี้แล้ว (คน)</span></div>
       ${b.requirePhoto ? `<div class="kpi"><b>${d.waitingCount.toLocaleString('th-TH')}</b><span>อัปโหลดรูปแล้ว รอสแกน</span></div>` : ''}
     </div>
-    <div class="card"><h3>ผ่านแล้วแยกตามชั้น</h3><div class="scroll"><table><tr>${d.byGrade.map(g => `<th class="n">ม.${g.grade}</th>`).join('')}</tr><tr>${d.byGrade.map(g => `<td class="n">${g.count}</td>`).join('')}</tr></table></div></div>
+    <div class="card"><h3>ผ่านแล้วแยกตามชั้น</h3><div class="scroll"><table><tr>${d.byGrade.map(g => `<th class="n">${gName(g.grade)}</th>`).join('')}</tr><tr>${d.byGrade.map(g => `<td class="n">${g.count}</td>`).join('')}</tr></table></div></div>
     <div id="biPassed"></div>
     ${b.requirePhoto ? `<div class="card"><h3>รอสแกน (อัปโหลดรูปแล้ว)</h3><ul class="list">${d.waiting.map(row).join('') || '<li class="mut">ไม่มี</li>'}</ul></div>` : ''}
 `;
@@ -2246,7 +2262,7 @@ async function adOverview(p) {
   <div class="grid2">
     <div class="card"><h3>รายระดับชั้น</h3><div class="scroll"><table>
       <tr><th>ชั้น</th><th class="n">นักเรียน</th><th class="n">เกณฑ์</th><th class="n">ครบ</th><th>สัดส่วน</th></tr>
-      ${o.byGrade.map(g => { const r = g.students ? g.done / g.students * 100 : 0; return `<tr><td>ม.${g.grade}</td><td class="n">${g.students}</td><td class="n">${g.required} บูท</td><td class="n">${g.done}</td><td><div class="bar"><i style="width:${r}%"></i></div></td></tr>`; }).join('')}
+      ${o.byGrade.map(g => { const r = g.students ? g.done / g.students * 100 : 0; return `<tr><td>${gName(g.grade)}</td><td class="n">${g.students}</td><td class="n">${g.required} บูท</td><td class="n">${g.done}</td><td><div class="bar"><i style="width:${r}%"></i></div></td></tr>`; }).join('')}
     </table></div></div>
     <div class="card"><h3>รายบูท</h3><div class="scroll"><table>
       <tr><th>บูท</th><th class="n">ผ่าน</th><th class="n">รูป</th></tr>
@@ -2293,18 +2309,19 @@ function parseSheet(aoa) {
 }
 /* ----- นักเรียน: แยกชั้น → ห้อง → รายชื่อ ----- */
 let stuGrade = 0, stuRoom = null, stuFilter = 'all', stuP = null;
-const roomName = (g, r) => r ? 'ม.' + g + '/' + r : 'ม.' + g + ' (ไม่ระบุห้อง)';
+const roomName = (g, r) => Number(g) === EXT_G ? (r || 'ไม่ระบุโรงเรียน') : r ? 'ม.' + g + '/' + r : 'ม.' + g + ' (ไม่ระบุห้อง)';
 const pctTone = r => r >= .8 ? 'p-ok' : r >= .4 ? 'p-warn' : 'p-bad';
 async function adStudents(p) {
   stuP = p;
-  p.innerHTML = `<div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">นักเรียนทั้งหมด <span class="pill p-blue" id="stTot">…</span></h2>
+  p.innerHTML = `<div class="row" style="margin-bottom:12px"><h2 style="margin:0;flex:1 1 100%">นักเรียนทั้งหมด <span class="pill p-blue" id="stTot">…</span></h2>
       <form id="stQ" class="row" style="gap:8px;flex:1 1 260px;max-width:380px"><input id="stQq" placeholder="ค้นหาชื่อหรือรหัส (ทุกชั้น)" style="flex:1"><button type="submit" class="btn2">ค้นหา</button></form>
-      <button type="button" class="btn2" id="stImpBtn">⬆ นำเข้า Excel</button><button type="button" id="stAdd">+ เพิ่มนักเรียน</button></div>
+      <button type="button" class="btn2" id="stImpBtn">⬆ นำเข้า Excel</button><button type="button" class="btn2" id="stAddX">🏫 เพิ่มนักเรียนโรงเรียนอื่น</button><button type="button" id="stAdd">+ เพิ่มนักเรียน</button></div>
     <div id="stSearch"></div>
     <div class="secttl">① เลือกระดับชั้น</div><div class="gtabs" id="stG">${LOADING}</div>
     <div id="stRooms"></div><div id="stList"></div>`;
   $('#stImpBtn', p).addEventListener('click', importDialog);
   $('#stAdd', p).addEventListener('click', () => studentForm(null, () => adStudents(p)));
+  $('#stAddX', p).addEventListener('click', () => studentForm(null, () => adStudents(p), true));
   $('#stQ', p).addEventListener('submit', e => {
     e.preventDefault();
     const q = $('#stQq', p).value.trim(), box = $('#stSearch', p);
@@ -2326,20 +2343,20 @@ async function adStudents(p) {
   if (!sum.some(g => g.grade === stuGrade)) { stuGrade = sum[0].grade; stuRoom = null; }
   const drawGrades = () => {
     $('#stG', p).innerHTML = sum.map(g => { const r = g.students ? g.done / g.students : 0; return `<button type="button" class="gt ${g.grade === stuGrade ? 'on' : ''}" data-g="${g.grade}">
-      <b>${g.grade ? 'ม.' + g.grade : 'ไม่ระบุชั้น'}</b><span>${g.students.toLocaleString('th-TH')} คน · ${g.rooms.length} ห้อง</span><i class="mini"><em style="width:${(r * 100).toFixed(0)}%"></em></i><small>ครบเกณฑ์ ${(r * 100).toFixed(0)}%</small></button>`; }).join('');
+      <b>${gName(g.grade)}</b><span>${g.students.toLocaleString('th-TH')} คน · ${g.rooms.length} ${g.grade === EXT_G ? 'โรงเรียน' : 'ห้อง'}</span><i class="mini"><em style="width:${(r * 100).toFixed(0)}%"></em></i><small>ครบเกณฑ์ ${(r * 100).toFixed(0)}%</small></button>`; }).join('');
     $$('[data-g]', p).forEach(b => b.addEventListener('click', () => { stuGrade = Number(b.dataset.g); stuRoom = null; stuFilter = 'all'; drawGrades(); drawRooms(); }));
   };
   const drawRooms = () => {
     const g = sum.find(x => x.grade === stuGrade), box = $('#stRooms', p);
     if (stuRoom === null && g.rooms.length) stuRoom = g.rooms[0].room;
-    box.innerHTML = `<div class="card"><div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">${g.grade ? 'ม.' + g.grade : 'ไม่ระบุชั้น'} · ${g.rooms.length} ห้อง <span class="pill p-blue">${g.students} คน</span> <span class="pill p-ok">ครบเกณฑ์ ${g.done} คน</span></h2>
+    box.innerHTML = `<div class="card"><div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">${gName(g.grade)} · ${g.rooms.length} ห้อง <span class="pill p-blue">${g.students} คน</span> <span class="pill p-ok">ครบเกณฑ์ ${g.done} คน</span></h2>
       <span class="small mut">② เลือกห้องเพื่อดูรายชื่อ</span><button type="button" class="btn2" id="dlGrade">ดาวน์โหลดทั้งชั้น (Excel)</button></div>
       <div class="rooms">${g.rooms.map(r => { const k = r.students ? r.done / r.students : 0; return `<button type="button" class="room ${r.room === stuRoom ? 'on' : ''}" data-r="${esc(r.room)}">
         <div class="rh"><b>${esc(roomName(g.grade, r.room))}</b><span class="pill ${pctTone(k)}">${(k * 100).toFixed(0)}%</span></div>
         <div class="ring" style="--p:${(k * 100).toFixed(1)}"><span>${r.done}<small>/${r.students}</small></span></div>
         <div class="small mut">ครบ ${r.done} · ยังไม่ครบ ${r.students - r.done}</div></button>`; }).join('')}</div></div>`;
     $$('[data-r]', box).forEach(b => b.addEventListener('click', () => { stuRoom = b.dataset.r; stuFilter = 'all'; $$('.room', box).forEach(x => x.classList.toggle('on', x === b)); drawList(); $('#stList', p).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
-    $('#dlGrade', box).addEventListener('click', e => busyBtn(e.target, async () => exportStudents(await api('adminRoomStudents', S.token, g.grade, '*'), (g.grade ? 'ม.' + g.grade : 'ไม่ระบุชั้น'))));
+    $('#dlGrade', box).addEventListener('click', e => busyBtn(e.target, async () => exportStudents(await api('adminRoomStudents', S.token, g.grade, '*'), gName(g.grade))));
     drawList();
   };
   const drawList = async () => {
@@ -2367,7 +2384,7 @@ async function adStudents(p) {
 async function exportStudents(list, label) {
   await loadLib(LIB.xlsx);
   const rows = [['ลำดับ', 'รหัสประจำตัว', 'ชื่อ-นามสกุล', 'ชั้น', 'ห้อง', 'ผ่าน (บูท)', 'เกณฑ์ (บูท)', 'สถานะ']].concat(
-    list.map((s, k) => [k + 1, s.studentId, s.name, s.grade ? 'ม.' + s.grade : '', s.room, s.passedCount, s.required, s.done ? 'ครบ' : 'ยังไม่ครบ']));
+    list.map((s, k) => [k + 1, s.studentId, s.name, s.school ? s.gradeLabel : s.grade ? 'ม.' + s.grade : '', s.room, s.passedCount, s.required, s.done ? 'ครบ' : 'ยังไม่ครบ']));
   const ws = XLSX.utils.aoa_to_sheet(rows);
   ws['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 34 }, { wch: 6 }, { wch: 6 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
   const wb = XLSX.utils.book_new();
@@ -2403,24 +2420,87 @@ function importDialog() {
     } catch (err) { pv.innerHTML = '<div class="msg bad">' + esc(err.message) + '</div>'; }
   });
 }
-function studentForm(s, done) {
+const GUEST_LEVELS = ['ป.1', 'ป.2', 'ป.3', 'ป.4', 'ป.5', 'ป.6', 'ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
+function studentForm(s, done, startExt) {
   const isNew = !s;
   s = s || { studentId: '', name: '', grade: '', room: '' };
-  const m = modal(`<h2>${isNew ? 'เพิ่มนักเรียน' : 'แก้ไขข้อมูลนักเรียน'}</h2><form id="sf">
-    <label for="sfId">รหัสประจำตัว</label><input id="sfId" value="${esc(s.studentId)}" ${isNew ? '' : 'readonly'} required inputmode="numeric">
-    <label for="sfN">ชื่อ-นามสกุล (ใส่คำนำหน้าได้ ชื่อนี้จะพิมพ์บนเกียรติบัตร)</label><input id="sfN" value="${esc(s.name)}" required placeholder="เช่น เด็กหญิงสมใจ ใจดี">
-    <div class="row"><div style="flex:1"><label for="sfG">ชั้น</label><select id="sfG" required><option value="">— เลือก —</option>${[1, 2, 3, 4, 5, 6].map(g => `<option value="${g}" ${Number(s.grade) === g ? 'selected' : ''}>ม.${g}</option>`).join('')}</select></div>
-      <div style="flex:1"><label for="sfR">ห้อง</label><input id="sfR" value="${esc(s.room)}" inputmode="numeric"></div></div>
-    ${isNew ? '' : '<p class="small mut" style="margin-top:8px">รหัสประจำตัวแก้ไม่ได้ ถ้ารหัสผิดให้ลบแล้วเพิ่มใหม่</p>'}
-    <div class="row" style="margin-top:12px"><button type="submit">บันทึก</button><button type="button" class="btn2" data-close>ยกเลิก</button><span class="sp"></span>${isNew ? '' : '<button type="button" class="btnR" id="sfDel">ลบนักเรียน</button>'}</div>
-  </form>`);
-  $('#sf', m).addEventListener('submit', e => {
-    e.preventDefault();
-    busyBtn(e.submitter, async () => {
-      await api('adminSaveStudent', S.token, { studentId: $('#sfId', m).value, name: $('#sfN', m).value, grade: $('#sfG', m).value, room: $('#sfR', m).value }, isNew);
-      m.remove(); toast(isNew ? 'เพิ่มนักเรียนแล้ว' : 'บันทึกแล้ว'); if (done) done('saved');
+  let ext = isNew ? !!startExt : !!s.school;
+  // แยกชื่อ-นามสกุลของนักเรียนโรงเรียนอื่น (คำสุดท้าย = นามสกุล)
+  const parts = String(s.name || '').trim().split(/\s+/), last = s.school && parts.length > 1 ? parts.pop() : '', first = s.school ? parts.join(' ') : '';
+  const m = modal(`<h2>${isNew ? 'เพิ่มนักเรียน' : 'แก้ไขข้อมูลนักเรียน'}</h2>
+    ${isNew ? `<div class="sftabs" role="tablist"><button type="button" role="tab" data-sft="in">นักเรียนในโรงเรียน</button><button type="button" role="tab" data-sft="ex">🏫 นักเรียนโรงเรียนอื่น</button></div>` : ''}
+    <form id="sf" novalidate>
+      <div data-pane="in">
+        <label for="sfId">รหัสประจำตัว</label><input id="sfId" value="${esc(s.school ? '' : s.studentId)}" ${isNew ? '' : 'readonly'} inputmode="numeric">
+        <label for="sfN">ชื่อ-นามสกุล (ใส่คำนำหน้าได้ ชื่อนี้จะพิมพ์บนเกียรติบัตร)</label><input id="sfN" value="${esc(s.school ? '' : s.name)}" placeholder="เช่น เด็กหญิงสมใจ ใจดี">
+        <div class="row"><div style="flex:1"><label for="sfG">ชั้น</label><select id="sfG"><option value="">— เลือก —</option>${[1, 2, 3, 4, 5, 6].map(g => `<option value="${g}" ${!s.school && Number(s.grade) === g ? 'selected' : ''}>ม.${g}</option>`).join('')}</select></div>
+          <div style="flex:1"><label for="sfR">ห้อง</label><input id="sfR" value="${esc(s.school ? '' : s.room)}" inputmode="numeric"></div></div>
+        ${isNew ? '' : '<p class="small mut" style="margin-top:8px">รหัสประจำตัวแก้ไม่ได้ ถ้ารหัสผิดให้ลบแล้วเพิ่มใหม่</p>'}
+      </div>
+      <div data-pane="ex">
+        <label>รหัส (ระบบออกให้อัตโนมัติ)</label>
+        <div class="gidbox"><b id="sfGid">${esc(s.school ? s.studentId : '…')}</b><span class="small mut">ใช้เข้าสู่ระบบคู่กับชื่อ-นามสกุล</span></div>
+        <div class="row"><div style="flex:1 1 160px"><label for="sfFn">ชื่อ (ใส่คำนำหน้าได้)</label><input id="sfFn" value="${esc(first)}" placeholder="เช่น เด็กหญิงสมใจ"></div>
+          <div style="flex:1 1 160px"><label for="sfLn">นามสกุล</label><input id="sfLn" value="${esc(last)}" placeholder="เช่น ใจดี"></div></div>
+        <div class="row"><div style="flex:1 1 130px"><label for="sfLv">ชั้น</label><select id="sfLv"><option value="">— เลือก —</option>
+            <optgroup label="ประถมศึกษา">${GUEST_LEVELS.slice(0, 6).map(l => `<option ${s.gradeLabel === l ? 'selected' : ''}>${l}</option>`).join('')}</optgroup>
+            <optgroup label="มัธยมศึกษา">${GUEST_LEVELS.slice(6).map(l => `<option ${s.gradeLabel === l ? 'selected' : ''}>${l}</option>`).join('')}</optgroup></select></div>
+          <div style="flex:2 1 200px"><label for="sfSc">โรงเรียน</label><input id="sfSc" value="${esc(s.school || '')}" placeholder="พิมพ์ชื่อโรงเรียน" list="sfScList" autocomplete="off"><datalist id="sfScList"></datalist></div></div>
+        <div class="sfsugg" id="sfSugg"></div>
+      </div>
+      <div class="small" id="sfErr" style="color:var(--bad);min-height:18px;margin-top:8px"></div>
+      <div class="row" style="margin-top:6px"><button type="submit" id="sfSave">บันทึก</button>${isNew ? '<button type="button" class="btn2" id="sfMore">บันทึก แล้วเพิ่มคนต่อไป</button>' : ''}<button type="button" class="btn2" data-close>ยกเลิก</button><span class="sp"></span>${isNew ? '' : '<button type="button" class="btnR" id="sfDel">ลบนักเรียน</button>'}</div>
+    </form>`);
+  const err = t => { $('#sfErr', m).textContent = t || ''; };
+  let guestInfo = null;
+  const loadGuest = () => {
+    if (!isNew || guestInfo) return;
+    guestInfo = api('adminNextGuestId', S.token).then(g => {
+      $('#sfGid', m).textContent = g.id;
+      $('#sfScList', m).innerHTML = g.schools.map(x => `<option value="${esc(x)}">`).join('');
+      $('#sfSugg', m).innerHTML = g.schools.length ? '<span class="small mut">เคยกรอก:</span>' + g.schools.slice(0, 4).map(x => `<button type="button" class="pchip" data-sc="${esc(x)}">${esc(x)}</button>`).join('') : '';
+      $$('[data-sc]', m).forEach(b => b.addEventListener('click', () => { $('#sfSc', m).value = b.dataset.sc; err(''); }));
+    }).catch(e => { $('#sfGid', m).textContent = 'G…'; guestInfo = null; err(e.message); });
+  };
+  const setMode = x => {
+    ext = x;
+    $$('[data-sft]', m).forEach(b => { const on = (b.dataset.sft === 'ex') === ext; b.setAttribute('aria-selected', String(on)); b.classList.toggle('on', on); });
+    $('[data-pane="in"]', m).hidden = ext; $('[data-pane="ex"]', m).hidden = !ext;
+    err(''); if (ext) loadGuest();
+  };
+  $$('[data-sft]', m).forEach(b => b.addEventListener('click', () => setMode(b.dataset.sft === 'ex')));
+  $$('input,select', m).forEach(i => i.addEventListener('input', () => err('')));
+  setMode(ext);
+  const collect = () => {
+    if (ext) {
+      const fn = $('#sfFn', m).value.trim(), ln = $('#sfLn', m).value.trim(), lv = $('#sfLv', m).value, sc = $('#sfSc', m).value.trim();
+      if (!fn) return err('กรุณาใส่ชื่อ'), null;
+      if (!ln) return err('กรุณาใส่นามสกุล'), null;
+      if (!lv) return err('กรุณาเลือกชั้น'), null;
+      if (!sc) return err('กรุณาใส่ชื่อโรงเรียน'), null;
+      return { external: true, studentId: isNew ? '' : s.studentId, name: fn + ' ' + ln, gradeLabel: lv, school: sc };
+    }
+    const id = $('#sfId', m).value.trim(), nm = $('#sfN', m).value.trim(), g = $('#sfG', m).value;
+    if (!id) return err('กรุณาใส่รหัสประจำตัว'), null;
+    if (!nm) return err('กรุณาใส่ชื่อ-นามสกุล'), null;
+    if (!g) return err('กรุณาเลือกชั้น'), null;
+    return { studentId: id, name: nm, grade: g, room: $('#sfR', m).value };
+  };
+  const save = (btn, again) => {
+    const data = collect(); if (!data) return;
+    busyBtn(btn, async () => {
+      const pr = await api('adminSaveStudent', S.token, data, isNew);
+      const msg = (isNew ? 'เพิ่มแล้ว: ' : 'บันทึกแล้ว: ') + pr.student.name + ' · รหัส ' + pr.student.studentId;
+      if (done) done('saved');
+      if (again) {   // ล้างฟอร์ม เก็บชั้นและโรงเรียนไว้ แล้วออกรหัสถัดไป
+        toast(msg);
+        if (ext) { $('#sfFn', m).value = ''; $('#sfLn', m).value = ''; guestInfo = null; $('#sfGid', m).textContent = '…'; loadGuest(); $('#sfFn', m).focus(); }
+        else { $('#sfId', m).value = ''; $('#sfN', m).value = ''; $('#sfId', m).focus(); }
+      } else { m.remove(); toast(msg); }
     });
-  });
+  };
+  $('#sf', m).addEventListener('submit', e => { e.preventDefault(); save($('#sfSave', m), false); });
+  const more = $('#sfMore', m); if (more) more.addEventListener('click', () => save(more, true));
   const del = $('#sfDel', m);
   if (del) del.addEventListener('click', () => {
     if (!twoStep(del, 'กดอีกครั้ง: ลบทั้งข้อมูลการผ่านบูทและรูป')) return;
@@ -2507,14 +2587,14 @@ function boothForm(b, p) {
 async function adRules(p) {
   p.innerHTML = LOADING;
   let c; try { c = await cfg(true); } catch (e) { return errBox(p, e); }
-  const avail = g => c.booths.filter(b => b.active && (!b.grades || b.grades.split(',').map(Number).indexOf(g) >= 0));
+  const avail = g => c.booths.filter(b => b.active && (g === EXT_G || !b.grades || b.grades.split(',').map(Number).indexOf(g) >= 0));
   p.innerHTML = `<div class="card"><h2>จำนวนบูทที่ต้องผ่านเพื่อรับเกียรติบัตร</h2>
     <p class="small mut">นับเฉพาะบูทที่เปิดให้ระดับชั้นนั้น นักเรียนต้องผ่านบูทบังคับทุกบูทด้วย</p>
     <form id="rf"><div class="scroll"><table><tr><th>ระดับชั้น</th><th>ต้องผ่าน (บูท)</th><th class="n">บูทที่เปิดให้</th><th class="n">บูทบังคับ</th></tr>
-    ${c.rules.map(r => { const a = avail(r.grade); const man = a.filter(b => b.mandatory).length; return `<tr><td>ม.${r.grade}</td>
+    ${c.rules.map(r => { const a = avail(r.grade); const man = a.filter(b => b.mandatory).length; return `<tr><td>${gName(r.grade)}${r.grade === EXT_G ? '<br><span class="small mut">เข้าได้ทุกบูท</span>' : ''}</td>
       <td><input type="number" min="0" max="99" class="rfN" data-g="${r.grade}" value="${r.required}" style="max-width:110px"></td>
       <td class="n">${a.length}</td><td class="n">${man}</td></tr>
-      <tr class="rfW hide" data-w="${r.grade}"><td colspan="4"><div class="msg warn" style="margin:0">จำนวนที่ต้องผ่านมากกว่าบูทที่เปิดให้ ม.${r.grade} นักเรียนจะไม่มีทางครบ</div></td></tr>`; }).join('')}
+      <tr class="rfW hide" data-w="${r.grade}"><td colspan="4"><div class="msg warn" style="margin:0">จำนวนที่ต้องผ่านมากกว่าบูทที่เปิดให้ ${gName(r.grade)} นักเรียนจะไม่มีทางครบ</div></td></tr>`; }).join('')}
     </table></div><button type="submit" style="margin-top:12px">บันทึกเกณฑ์</button></form></div>`;
   const warn = () => $$('.rfN', p).forEach(i => { const g = Number(i.dataset.g); $(`[data-w="${g}"]`, p).classList.toggle('hide', Number(i.value) <= avail(g).length); });
   $$('.rfN', p).forEach(i => i.addEventListener('input', warn)); warn();
