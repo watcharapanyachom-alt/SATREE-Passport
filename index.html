@@ -699,6 +699,11 @@ button,.btn{overflow:hidden}
 .pdet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 6px 12px}
 .pdet .pph{flex-basis:100%}.pdet .pph img{max-height:340px;object-fit:contain;margin-top:4px}
 @media(max-width:420px){.prow{grid-template-columns:auto minmax(0,1fr) auto;row-gap:4px}.prow .ptm{grid-column:3;grid-row:1}.prow .pcl{grid-column:2;grid-row:2;justify-self:start}}
+
+/* แถบสถานะข้อมูลในแท็บ "ข้อมูลบูท" */
+.biupd{font-size:12.5px;color:var(--mut);text-align:right;margin:-4px 4px 8px;min-height:18px;display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.biupd.on{color:var(--info);font-weight:600}
+.biupd .spin{width:12px;height:12px;border-radius:50%;border:2px solid rgba(var(--pri-rgb),.25);border-top-color:var(--pri);animation:spin .8s linear infinite;display:inline-block}
 </style>
 
 </head>
@@ -1152,7 +1157,7 @@ function doLogout(silent) {
   if (camStop) camStop();
   if (CUR_THEME !== THEME) applyTheme(THEME);
   S.token = null; S.role = null; S.info = null; store.set('satree_token', null);
-  QZ = null; photoClearAll();
+  QZ = null; photoClearAll(); sfClear();
   $('#btnLogout').classList.add('hide');
   $('#scName').textContent = PUB.schoolName || 'Digital Event Passport';
   showLogin();
@@ -1843,10 +1848,34 @@ async function showAnswers(sid, boothId) {
 }
 
 /* ============ เจ้าหน้าที่บูท ============ */
+/* ข้อมูลหน้าเจ้าหน้าที่: จำในหน่วยความจำ (สลับแท็บไม่โหลดใหม่) และในเครื่องแยกตามบัญชี (ล้างเมื่อออกจากระบบ) */
+const SF_PREFIX = 'satree_sf_';
+const SF = { booths: null, info: {}, stale: {} };
+const sfKey = k => SF_PREFIX + ((S.info && S.info.username) || S.role || 'x') + '_' + k;
+function sfLoad(k) { try { return JSON.parse(store.get(sfKey(k)) || 'null'); } catch (e) { return null; } }
+function sfSave(k, v) { try { v == null ? localStorage.removeItem(sfKey(k)) : localStorage.setItem(sfKey(k), JSON.stringify(v)); } catch (e) {} }
+function sfClear() {
+  SF.booths = null; SF.info = {}; SF.stale = {};
+  try { Object.keys(localStorage).filter(k => k.indexOf(SF_PREFIX) === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+}
+// รายชื่อบูท: ใช้ที่จำไว้ทันที แล้วเช็กกับเซิร์ฟเวอร์เบื้องหลัง ถ้าเปลี่ยนจึงเรียก onChange
+async function sfBooths(onChange) {
+  if (SF.booths) return SF.booths;
+  const cached = sfLoad('booths');
+  const fresh = api('staffBooths', S.token).then(b => {
+    const changed = JSON.stringify(b) !== JSON.stringify(SF.booths);
+    SF.booths = b; sfSave('booths', b);
+    if (changed && cached && onChange) onChange();
+    return b;
+  });
+  if (cached) { SF.booths = cached; fresh.catch(() => {}); return cached; }
+  return fresh;
+}
 async function staffView(root, standalone) {
   root.innerHTML = LOADING;
   let booths;
-  try { booths = await api('staffBooths', S.token); } catch (e) { root.innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; return; }
+  try { booths = await sfBooths(() => { if (root.isConnected && !camStop && !$('#sbResult', root).innerHTML.trim()) staffView(root, standalone); }); }
+  catch (e) { root.innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; return; }
   if (!booths.length) { root.innerHTML = '<div class="card"><h2>ยังไม่ได้ผูกกับบูท</h2><p>บัญชีนี้ยังไม่ได้กำหนดบูท หรือบูทปิดอยู่ กรุณาแจ้งแอดมิน</p></div>'; return; }
   let boothId = store.get('satree_booth');
   if (!booths.some(b => b.boothId === boothId)) boothId = booths[0].boothId;
@@ -1901,6 +1930,7 @@ async function staffView(root, standalone) {
         out.innerHTML = `<div class="result done"><div class="okmark"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-16"/></svg></div><h2 style="margin:0">บันทึกแล้ว</h2><p>${esc(p.student.name)} ผ่าน ${esc(p.booth.name)}</p>
           <div class="msg ok">ความคืบหน้า ${p.passedCount}/${p.required} บูท${p.done ? ' · ครบเกณฑ์ รับเกียรติบัตรได้แล้ว' : ''}</div></div>`;
         confetti(p.done ? 180 : 70);
+        SF.stale[boothId] = true; // แท็บ "ข้อมูลบูท" จะโหลดใหม่ครั้งถัดไป
       }));
     } catch (e) { out.innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; }
   }
@@ -1966,7 +1996,7 @@ function staffHome() {
   if (sfTab === 'scan') staffView(p, true); else boothInfo(p);
 }
 /* การ์ดรายชื่อผู้ผ่านบูท (แท็บ "ข้อมูลบูท" ของเจ้าหน้าที่) */
-function mountPassedList(host, boothId, boothName) {
+function mountPassedList(host, boothId, boothName, data, onRefresh) {
   host.innerHTML = `<div class="card plist">
       <div class="row"><h3 class="sp" style="margin:0">ผ่านบูทนี้แล้ว <span id="sbTotal" class="pill p-blue">-</span></h3>
         <button type="button" class="btn2" id="sbXls">⬇ Excel</button><button type="button" class="btn2" id="sbRef">รีเฟรช</button></div>
@@ -2000,12 +2030,13 @@ function mountPassedList(host, boothId, boothName) {
     }).join('');
     $('#sbRecent', host).innerHTML = html || `<p class="mut" style="margin:10px 0">${PS.passed.length ? 'ไม่พบรายชื่อที่ค้นหา' : 'ยังไม่มีนักเรียนผ่านบูทนี้'}</p>`;
   };
-  const loadStats = () => api('staffStats', S.token, boothId).then(s => {
+  const setData = s => {
     if (!s.passed) s.passed = (s.recent || []).map(r => Object.assign({ grade: 0, room: '' }, r)); // เผื่อเซิร์ฟเวอร์ยังเป็นเวอร์ชันเก่า
     PS = s; PS.gradeTotal = PS.gradeTotal || {};
     $('#sbTotal', host).textContent = s.total + ' คน';
     drawPassed();
-  }).catch(e => toast(e.message));
+  };
+  const loadStats = () => api('staffStats', S.token, boothId).then(setData).catch(e => toast(e.message));
   $('#sbQ', host).addEventListener('input', drawPassed);
   $('#sbChips', host).addEventListener('click', e => { const c = e.target.closest('[data-pg]'); if (!c) return; psGrade = c.dataset.pg === 'all' ? 0 : Number(c.dataset.pg); drawPassed(); });
   $('#sbRecent', host).addEventListener('click', e => {
@@ -2032,23 +2063,39 @@ function mountPassedList(host, boothId, boothName) {
     XLSX.utils.book_append_sheet(wb, ws, 'ผ่านบูท');
     XLSX.writeFile(wb, 'ผ่านบูท_' + String(bn).replace(/[\/\\?*:\[\]"<>|·]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 40) + '.xlsx');
   }));
-  $('#sbRef', host).addEventListener('click', e => busyBtn(e.target, loadStats));
-  loadStats();
+  $('#sbRef', host).addEventListener('click', e => busyBtn(e.target, () => onRefresh ? onRefresh() : loadStats()));
+  if (data) setData(data); else loadStats();
 }
-async function boothInfo(p) {
-  p.innerHTML = LOADING;
-  let booths, d;
+async function boothInfo(p, force) {
+  let booths;
+  if (!SF.booths && !sfLoad('booths')) p.innerHTML = LOADING;
+  try { booths = await sfBooths(() => { if (p.isConnected && sfTab === 'info') boothInfo(p); }); }
+  catch (e) { p.innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; return; }
+  if (!booths.length) { p.innerHTML = '<div class="card"><h2>ยังไม่ได้ผูกกับบูท</h2><p>กรุณาแจ้งแอดมิน</p></div>'; return; }
+  let id = store.get('satree_booth');
+  if (!booths.some(b => b.boothId === id)) id = booths[0].boothId;
+  const mem = SF.info[id];
+  if (mem && !force && !SF.stale[id]) { drawBoothInfo(p, mem, false); return; }
+  // แสดงข้อมูลครั้งก่อนทันที (ถ้ามี) แล้วอัปเดตเบื้องหลัง
+  const old = mem || sfLoad('info_' + id);
+  if (old) drawBoothInfo(p, old, true); else p.innerHTML = LOADING;
   try {
-    booths = await api('staffBooths', S.token);
-    if (!booths.length) { p.innerHTML = '<div class="card"><h2>ยังไม่ได้ผูกกับบูท</h2><p>กรุณาแจ้งแอดมิน</p></div>'; return; }
-    let id = store.get('satree_booth');
-    if (!booths.some(b => b.boothId === id)) id = booths[0].boothId;
-    d = await api('staffBoothInfo', S.token, id);
-  } catch (e) { p.innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; return; }
+    const d = await api('staffBoothInfo', S.token, id);
+    SF.info[id] = d; delete SF.stale[id]; sfSave('info_' + id, d);
+    if (p.isConnected) drawBoothInfo(p, d, false);
+  } catch (e) {
+    if (!p.isConnected) return;
+    if (old) { const u = $('#biUpd', p); if (u) u.innerHTML = '⚠️ อัปเดตไม่สำเร็จ แสดงข้อมูลเดิม'; toast(e.message); }
+    else p.innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>';
+  }
+}
+function drawBoothInfo(p, d, updating) {
   const b = d.booth;
   const gl = b.grades.length ? b.grades.map(g => 'ม.' + g).join(', ') : 'ทุกระดับชั้น';
   const row = r => `<li><span><b>${esc(r.name || r.studentId)}</b><br><span class="small mut">${esc(cls(r))} · รหัส ${esc(r.studentId)}</span></span><span class="small mut">${esc(tm(r.at))}</span></li>`;
+  const when = d.at ? new Date(d.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '';
   p.innerHTML = `
+    <div class="biupd ${updating ? 'on' : ''}" id="biUpd" role="status">${updating ? '<i class="spin"></i>กำลังอัปเดต… แสดงข้อมูลเมื่อ ' + esc(when) + ' น.' : when ? 'ข้อมูลล่าสุด ' + esc(when) + ' น.' : ''}</div>
     <div class="card"><div class="small mut">บูท ${esc(b.boothId)}</div><h2 style="margin:0 0 6px">${esc(b.name)}</h2>
       ${b.location ? `<p><span class="mut">ตำแหน่ง:</span> ${esc(b.location)}</p>` : ''}${b.description ? `<p class="mut">${esc(b.description)}</p>` : ''}
       <div class="row">${taskPills(b) || '<span class="pill p-gray">สแกนแล้วผ่านทันที</span>'}${b.mandatory ? '<span class="pill p-bad">บูทบังคับ</span>' : ''}<span class="pill p-blue">เปิดให้ ${esc(gl)}</span></div>
@@ -2061,7 +2108,7 @@ async function boothInfo(p) {
     <div id="biPassed"></div>
     ${b.requirePhoto ? `<div class="card"><h3>รอสแกน (อัปโหลดรูปแล้ว)</h3><ul class="list">${d.waiting.map(row).join('') || '<li class="mut">ไม่มี</li>'}</ul></div>` : ''}
 `;
-  mountPassedList($('#biPassed', p), b.boothId, b.name);
+  mountPassedList($('#biPassed', p), b.boothId, b.name, d.list, () => boothInfo(p, true));
   $('#biTask').addEventListener('click', () => {
     const m = modal(`<div class="row"><h2 class="sp" style="margin:0">เงื่อนไขการผ่าน · ${esc(b.name)}</h2><button type="button" class="btn2" data-close>ปิด</button></div>
       <div id="tk">${taskEditorHTML(b, d.globalView)}</div><div class="row" style="margin-top:14px"><button type="button" id="tkSave">บันทึก</button><button type="button" class="btn2" data-close>ยกเลิก</button></div>`);
@@ -2069,7 +2116,7 @@ async function boothInfo(p) {
     bindTaskEditor($('#tk', m));
     $('#tkSave', m).addEventListener('click', e => busyBtn(e.target, async () => {
       await api('staffSaveBoothTask', S.token, b.boothId, readTask($('#tk', m)));
-      m.remove(); toast('บันทึกแล้ว'); boothInfo(p);
+      m.remove(); toast('บันทึกแล้ว'); SF.booths = null; sfSave('booths', null); boothInfo(p, true);
     }));
   });
 }
