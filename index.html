@@ -788,9 +788,9 @@ button,.btn{overflow:hidden}
   body.sp-reveal #app .lp-zones .zone:nth-child(2){transition-delay:1.25s!important}
   body.sp-reveal #app .lp-zones .zone:nth-child(3){transition-delay:1.4s!important}
   body.sp-reveal #app .lp-zones .zone:nth-child(n+4){transition-delay:1.55s!important}
-  /* หน้าแรกถูกม่านดึงขึ้นมาตาม (แบบ C) */
-  body.sp-hold #app{transform:translateY(55vh)}
-  body.sp-reveal #app{transition:transform 1.05s cubic-bezier(.22,1,.36,1)}
+  /* หน้าแรกซูมจากภาพเบลอให้คมชัด (แบบ B) */
+  body.sp-hold #app{opacity:0;transform:scale(1.06);filter:blur(12px)}
+  body.sp-reveal #app{transition:opacity .6s ease-out,transform 1.1s cubic-bezier(.2,.8,.2,1),filter .9s ease-out}
   @keyframes spPop{to{opacity:1;transform:none}}
   @keyframes spUp{to{opacity:1;transform:none}}
   @keyframes spFade{to{opacity:.88}}
@@ -834,13 +834,13 @@ button,.btn{overflow:hidden}
       if (done) return; done = true;
       el.classList.add('out');
       var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      /* ม่านยกไปได้ครึ่งทาง หน้าแรกจึงเริ่มเลื่อนขึ้นตามม่าน แล้วชิ้นส่วนหน้าแรกค่อยขึ้นมาทีละชิ้น */
+      /* รอม่านยกพ้นจอ แล้วหน้าแรกค่อยซูมจากเบลอให้คมชัด ชิ้นส่วนหน้าแรกตามมาทีละชิ้น */
       setTimeout(function () {
         if (el.parentNode) el.parentNode.removeChild(el);
         var b = document.body; b.classList.add('sp-reveal');
         requestAnimationFrame(function () { requestAnimationFrame(function () { b.classList.remove('sp-hold'); }); });
         setTimeout(function () { b.classList.remove('sp-reveal'); }, 2600);
-      }, rm ? 420 : 380);
+      }, rm ? 420 : 900);
     }
     try {
       var a = JSON.parse(localStorage.getItem('satree_assets') || 'null') || {};
