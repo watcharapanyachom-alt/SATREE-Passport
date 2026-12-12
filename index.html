@@ -675,6 +675,30 @@ button,.btn{overflow:hidden}
 .fx-full .bc2 .btnY::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);transform:translateX(-100%);animation:bcShine 2.6s ease-in-out 1s infinite}
 @keyframes bcShine{60%,100%{transform:translateX(100%)}}
 @media(max-width:380px){.bc2 .zside{width:46px}.bc2 .zside b{font-size:18px}.btrack .bt{width:54px}}
+
+/* ---------- รายชื่อผู้ผ่านบูท (เจ้าหน้าที่) แยกตามชั้น ---------- */
+.plist .g1{--gc:#2563eb}.plist .g2{--gc:#7c3aed}.plist .g3{--gc:#0284c7}.plist .g4{--gc:#c2410c}.plist .g5{--gc:#059669}.plist .g6{--gc:#db2777}.plist .g0{--gc:#64748b}
+:root[data-theme=dark] .plist .g1{--gc:#8fb0ff}:root[data-theme=dark] .plist .g2{--gc:#c4a8ff}:root[data-theme=dark] .plist .g3{--gc:#7fd3fb}:root[data-theme=dark] .plist .g4{--gc:#ffb27a}:root[data-theme=dark] .plist .g5{--gc:#6fe3b4}:root[data-theme=dark] .plist .g6{--gc:#ff9cc6}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.pchip{min-height:34px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:600;background:rgba(var(--gl),.55);color:var(--ink);border:1px solid var(--fieldb);box-shadow:none;display:inline-flex;gap:6px;align-items:center}
+.pchip b{font-size:12px;padding:0 7px;border-radius:10px;background:rgba(var(--pri-rgb),.1)}
+.pchip[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pchip[aria-pressed=true] b{background:rgba(255,255,255,.25)}
+.pchip[data-empty]{opacity:.5}
+.pgh{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-family:var(--fh),Prompt,sans-serif}
+.pgh b{color:var(--gc);font-size:16px}
+.pbar{flex:1;height:6px;border-radius:4px;background:rgba(var(--pri-rgb),.1);overflow:hidden;max-width:220px}
+.pbar i{display:block;height:100%;border-radius:4px;background:var(--gc);transition:width .6s ease}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line);cursor:pointer;border-radius:10px}
+.prow:hover,.prow.open{background:rgba(var(--pri-rgb),.06)}
+.prow:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.pid{font:500 12.5px/1 ui-monospace,Menlo,Consolas,monospace;padding:5px 8px;border-radius:8px;background:rgba(var(--pri-rgb),.09);color:var(--info);min-width:52px;text-align:center}
+.pnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcl{font:600 12px/1 var(--fh),Prompt,sans-serif;padding:5px 9px;border-radius:8px;color:var(--gc);background:color-mix(in srgb,var(--gc) 14%,transparent);white-space:nowrap}
+.ptm{font-size:12px;color:var(--mut);min-width:38px;text-align:right}
+.pdet{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 6px 12px}
+.pdet .pph{flex-basis:100%}.pdet .pph img{max-height:340px;object-fit:contain;margin-top:4px}
+@media(max-width:420px){.prow{grid-template-columns:auto minmax(0,1fr) auto;row-gap:4px}.prow .ptm{grid-column:3;grid-row:1}.prow .pcl{grid-column:2;grid-row:2;justify-self:start}}
 </style>
 
 </head>
@@ -1840,16 +1864,76 @@ async function staffView(root, standalone) {
       <form class="row" id="sbManual" style="margin-top:14px"><input id="sbId" inputmode="numeric" placeholder="หรือพิมพ์รหัสประจำตัว" style="flex:1"><button type="submit" class="btn2">ตรวจสอบ</button></form>
     </div>
     <div id="sbResult" style="margin-top:14px"></div>
-    <div class="card" style="margin-top:14px"><div class="row"><h3 class="sp" style="margin:0">ผ่านบูทนี้แล้ว <span id="sbTotal" class="pill p-blue">-</span></h3><button type="button" class="btn2" id="sbRef">รีเฟรช</button></div><ul class="list" id="sbRecent"></ul></div>`;
+    <div class="card plist" style="margin-top:14px">
+      <div class="row"><h3 class="sp" style="margin:0">ผ่านบูทนี้แล้ว <span id="sbTotal" class="pill p-blue">-</span></h3>
+        <button type="button" class="btn2" id="sbXls">⬇ Excel</button><button type="button" class="btn2" id="sbRef">รีเฟรช</button></div>
+      <input id="sbQ" type="search" placeholder="ค้นหาชื่อหรือรหัส" aria-label="ค้นหาชื่อหรือรหัส" style="margin:10px 0 8px">
+      <div class="pchips" id="sbChips"></div>
+      <div id="sbRecent"></div>
+    </div>`;
   const showReq = () => {
     const b = booths.find(x => x.boothId === boothId);
     const need = b ? [b.requirePhoto && 'อัปโหลดรูป', b.requireQuiz && 'ตอบคำถามให้ผ่าน'].filter(Boolean) : [];
     $('#sbReq', root).innerHTML = need.length ? taskPills(b) + ' <span class="small">นักเรียนต้อง' + need.join(' + ') + 'ในแอปก่อนสแกน</span>' : '<span class="pill p-blue">สแกนแล้วยืนยันผ่านได้ทันที</span>';
   };
+  /* รายชื่อผู้ผ่าน: แยกตามชั้น เรียงตามห้องแล้วตามรหัส กดแถวเพื่อดูรูป/คำตอบ */
+  let PS = null, psGrade = 0, psOpen = '';
+  const numCmp = (a, b) => String(a).localeCompare(String(b), 'th', { numeric: true });
+  const drawPassed = () => {
+    if (!PS) return;
+    const q = $('#sbQ', root).value.trim().toLowerCase();
+    const list = PS.passed.filter(r => !q || r.studentId.toLowerCase().indexOf(q) >= 0 || r.name.toLowerCase().indexOf(q) >= 0);
+    const grades = [1, 2, 3, 4, 5, 6].filter(g => PS.gradeTotal[g] || list.some(r => r.grade === g));
+    if (list.some(r => !r.grade)) grades.push(0);
+    const cnt = g => list.filter(r => r.grade === g).length;
+    $('#sbChips', root).innerHTML = `<button type="button" class="pchip" data-pg="all" aria-pressed="${psGrade === 0}">ทั้งหมด <b>${list.length}</b></button>` +
+      grades.filter(g => g).map(g => `<button type="button" class="pchip g${g}" data-pg="${g}" aria-pressed="${psGrade === g}" ${cnt(g) ? '' : 'data-empty'}>ม.${g} <b>${cnt(g)}</b></button>`).join('');
+    const show = grades.filter(g => !psGrade || g === psGrade);
+    const html = show.map(g => {
+      const rs = list.filter(r => r.grade === g).sort((a, b) => numCmp(a.room, b.room) || numCmp(a.studentId, b.studentId));
+      if (!rs.length) return '';
+      const tot = PS.gradeTotal[g] || 0, pct = tot ? Math.min(100, Math.round(rs.length / tot * 100)) : 0;
+      return `<div class="pgh g${g}"><b>${g ? 'ม.' + g : 'ไม่ระบุชั้น'}</b><span class="small mut">${rs.length}${tot && !q ? ' / ' + tot : ''} คน</span>
+          ${tot && !q ? `<span class="pbar"><i style="width:${pct}%"></i></span><span class="small mut">${pct}%</span>` : ''}</div>` +
+        rs.map(r => `<div class="prow${psOpen === r.studentId ? ' open' : ''}" data-ps="${esc(r.studentId)}" role="button" tabindex="0" aria-expanded="${psOpen === r.studentId}">
+          <span class="pid">${esc(r.studentId)}</span><span class="pnm">${esc(r.name || '-')}</span>
+          <span class="pcl g${g}">${g ? 'ม.' + g + (r.room ? '/' + esc(r.room) : '') : '-'}</span><span class="ptm">${esc(tm(r.at))}</span></div>
+          ${psOpen === r.studentId ? `<div class="pdet">${PS.requirePhoto ? `<button type="button" class="btn2" data-psph="${esc(r.studentId)}">🖼 ดูรูป</button>` : ''}${PS.requireQuiz ? `<button type="button" class="btn2" data-psan="${esc(r.studentId)}">📄 ดูคำตอบ</button>` : ''}${!PS.requirePhoto && !PS.requireQuiz ? '<span class="small mut">บูทนี้ไม่มีรูปหรือคำตอบให้ดู</span>' : ''}<div class="pph" id="psPh"></div></div>` : ''}`).join('');
+    }).join('');
+    $('#sbRecent', root).innerHTML = html || `<p class="mut" style="margin:10px 0">${PS.passed.length ? 'ไม่พบรายชื่อที่ค้นหา' : 'ยังไม่มีนักเรียนผ่านบูทนี้'}</p>`;
+  };
   const loadStats = () => api('staffStats', S.token, boothId).then(s => {
+    if (!s.passed) s.passed = (s.recent || []).map(r => Object.assign({ grade: 0, room: '' }, r)); // เผื่อเซิร์ฟเวอร์ยังเป็นเวอร์ชันเก่า
+    PS = s; PS.gradeTotal = PS.gradeTotal || {};
     $('#sbTotal', root).textContent = s.total + ' คน';
-    $('#sbRecent', root).innerHTML = s.recent.length ? s.recent.map(r => `<li><span>${esc(r.name || r.studentId)}</span><span class="small mut">${esc(tm(r.at))}</span></li>`).join('') : '<li class="mut">ยังไม่มี</li>';
+    drawPassed();
   }).catch(e => toast(e.message));
+  $('#sbQ', root).addEventListener('input', drawPassed);
+  $('#sbChips', root).addEventListener('click', e => { const c = e.target.closest('[data-pg]'); if (!c) return; psGrade = c.dataset.pg === 'all' ? 0 : Number(c.dataset.pg); drawPassed(); });
+  $('#sbRecent', root).addEventListener('click', e => {
+    const ph = e.target.closest('[data-psph]'), an = e.target.closest('[data-psan]');
+    if (ph) return busyBtn(ph, async () => {
+      const u = await api('getBoothPhoto', S.token, ph.dataset.psph, boothId);
+      const box = $('#psPh', root); if (box) box.innerHTML = u ? `<img class="thumb" src="${u}" alt="รูปที่นักเรียนอัปโหลด">` : '<span class="small mut">ไม่พบรูป</span>';
+    });
+    if (an) return showAnswers(an.dataset.psan, boothId);
+    const row = e.target.closest('[data-ps]'); if (!row) return;
+    psOpen = psOpen === row.dataset.ps ? '' : row.dataset.ps; drawPassed();
+  });
+  $('#sbRecent', root).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-ps]')) { e.preventDefault(); e.target.click(); } });
+  $('#sbXls', root).addEventListener('click', e => busyBtn(e.target, async () => {
+    if (!PS || !PS.passed.length) { toast('ยังไม่มีรายชื่อ'); return; }
+    await loadLib(LIB.xlsx);
+    const list = PS.passed.slice().sort((a, b) => (a.grade || 99) - (b.grade || 99) || numCmp(a.room, b.room) || numCmp(a.studentId, b.studentId));
+    const bn = (booths.find(x => x.boothId === boothId) || {}).name || boothId;
+    const rows = [['ลำดับ', 'รหัสประจำตัว', 'ชื่อ-นามสกุล', 'ชั้น', 'ห้อง', 'เวลาที่ผ่าน']].concat(list.map((r, k) => [k + 1, r.studentId, r.name, r.grade ? 'ม.' + r.grade : '', r.room,
+      new Date(r.at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })]));
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 34 }, { wch: 6 }, { wch: 6 }, { wch: 18 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'ผ่านบูท');
+    XLSX.writeFile(wb, 'ผ่านบูท_' + String(bn).replace(/[\/\\?*:\[\]"<>|·]+/g, ' ').trim().replace(/\s+/g, '_').slice(0, 40) + '.xlsx');
+  }));
   showReq(); loadStats();
   const sel = $('#sbBooth', root);
   if (sel) sel.addEventListener('change', () => { boothId = sel.value; store.set('satree_booth', boothId); $('#sbResult', root).innerHTML = ''; showReq(); loadStats(); });
